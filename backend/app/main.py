@@ -4,9 +4,10 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.contract import (
@@ -49,13 +50,34 @@ def health() -> HealthResponse:
     )
 
 
+def _visitor(request: Request) -> str:
+    if services.client_ip_header:
+        forwarded = request.headers.get(services.client_ip_header, "").strip()
+        if forwarded:
+            return forwarded
+    return request.client.host if request.client else "unknown"
+
+
 @app.post("/api/campaigns/generate")
-async def generate(req: CampaignBriefRequest) -> CampaignRunResponse:
+async def generate(req: CampaignBriefRequest, request: Request) -> CampaignRunResponse:
+    visitor = _visitor(request)
+    since = datetime.now(UTC) - timedelta(days=1)
+    used_today = await asyncio.to_thread(services.store.count_user_runs_since, since)
+    hit = services.limiter.reserve(visitor, used_today)
+    if hit is not None:
+        raise HTTPException(
+            status_code=429,
+            detail=hit.message,
+            headers={"Retry-After": str(hit.retry_after_seconds)},
+        )
     try:
         run = await generate_campaign(services, req)
+        await asyncio.to_thread(services.store.save_run, run)
     except AgentUnavailableError as exc:
+        services.limiter.refund(visitor)
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    await asyncio.to_thread(services.store.save_run, run)
+    finally:
+        services.limiter.finish()
     return run
 
 

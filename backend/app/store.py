@@ -1,6 +1,7 @@
 """Persistence for campaign drafts, quarantine logs and eval runs.
 PostgresStore when DATABASE_URL is set (Supabase); MemoryStore otherwise (dev, tests)."""
 
+from datetime import datetime
 from typing import Any, Literal, Protocol
 from uuid import UUID
 
@@ -30,6 +31,7 @@ class Store(Protocol):
     def get_run(self, run_id: UUID) -> CampaignRunResponse | None: ...
     def save_eval_run(self, summary: EvalRunSummary) -> None: ...
     def list_eval_runs(self, limit: int) -> list[EvalRunSummary]: ...
+    def count_user_runs_since(self, since: datetime) -> int: ...
 
 
 class MemoryStore:
@@ -56,6 +58,9 @@ class MemoryStore:
 
     def list_eval_runs(self, limit: int) -> list[EvalRunSummary]:
         return sorted(self._evals, key=lambda e: e.created_at, reverse=True)[:limit]
+
+    def count_user_runs_since(self, since: datetime) -> int:
+        return sum(1 for r, ev in self._runs.values() if ev is None and r.created_at >= since)
 
 
 class PostgresStore:
@@ -108,6 +113,15 @@ class PostgresStore:
                 (limit,),
             ).fetchall()
         return [summarize(_row_to_run(r)) for r in rows]
+
+    def count_user_runs_since(self, since: datetime) -> int:
+        with self._connect() as conn:
+            row = conn.execute(
+                """select count(*) from campaign_drafts
+                   where eval_run_id is null and created_at >= %s""",
+                (since,),
+            ).fetchone()
+        return int(row[0]) if row else 0
 
     def get_run(self, run_id: UUID) -> CampaignRunResponse | None:
         with self._connect() as conn:

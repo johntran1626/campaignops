@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 import anthropic
 
+from backend.app.limits import DemoLimiter
 from backend.app.qa.judge import BrandVoiceJudge
 from backend.app.store import MemoryStore, PostgresStore, Store
 from mcp_server.catalog import Catalog
@@ -19,6 +20,8 @@ class Services:
     judge: BrandVoiceJudge | None
     model: str
     cors_origins: list[str]
+    limiter: DemoLimiter
+    client_ip_header: str
 
 
 def build_services() -> Services:
@@ -35,4 +38,11 @@ def build_services() -> Services:
         judge=BrandVoiceJudge(client, judge_model) if client else None,
         model=model,
         cors_origins=[o.strip() for o in origins.split(",") if o.strip()],
+        limiter=DemoLimiter(
+            per_visitor_per_day=int(os.environ.get("DEMO_BRIEFS_PER_VISITOR_PER_DAY", "15")),
+            site_per_day=int(os.environ.get("DEMO_BRIEFS_PER_DAY", "80")),
+        ),
+        # Header a trusted proxy sets to the visitor's IP (Render/Cloudflare: true-client-ip).
+        # Empty means use the direct connection address; never trust a header a client could set.
+        client_ip_header=os.environ.get("CLIENT_IP_HEADER", "").strip().lower(),
     )
