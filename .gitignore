@@ -1,0 +1,23 @@
+.env
+.env.*
+!.env.example
+# Working files: never pushed (check.sh fails if one is tracked; list kept in scripts/check_private.sh)
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+AGENTS.md
+HANDOFF.md
+DECISIONS.md
+FEATURE_MAP.md
+.claude/
+.codex/
+logs/
+.DS_Store
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.next/
+frontend/next-env.d.ts
+*.tsbuildinfo

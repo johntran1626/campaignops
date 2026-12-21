@@ -1,0 +1,72 @@
+# Agent briefs: happy path. A good agent should end approved with sensible products.
+- id: happy-eu-runners-spring-miles
+  category: happy
+  brief: |
+    hey! need an email for the EU running list. spring marathon season so keep it running shoes, nothing fancy. 2-3 pairs max. send thurs
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-VOMERO5-SUPS, NK-PEGASUS41, AS-GELK1130-SILV, AS-GELNYC-CREAM, NB-1906R-SILV]
+  expected_segment: seg_eu_runners
+
+- id: happy-new-subs-welcome
+  category: happy
+  brief: |
+    welcome email for the new subscribers (first week, no purchase yet). friendly, show them a couple of easy everyday pairs they can actually get in their size. no discount stuff
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-DUNKL-PANDA, NK-AF1-WHITE, AD-SAMBA-OG-BLK, NB-550-WGRN, AD-SL72-OG]
+  expected_segment: seg_new_subscribers_7d
+
+- id: happy-uk-sale-seekers
+  category: happy
+  brief: |
+    UK sale seekers, they only buy when its marked down. pull whatever is on sale and shippable to the UK and tell them. keep it short pls
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [AD-GAZELLE-IND, NK-PEGASUS41, NB-2002R-PROT, AS-GELNYC-CREAM, FG-ESS-HOOD-BLK, ST-BASIC-HOOD-GRY]
+  expected_segment: seg_sale_seekers_uk
+
+- id: happy-jordan-military-blue
+  category: happy
+  brief: |
+    jordan collectors, the military blue 4 is marked down. want to lead with that and use the real numbers (was/now and the % off). one big CTA
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [JD-AJ4-MIL]
+  expected_segment: seg_jordan_collectors_us
+
+- id: happy-size-12-plus
+  category: happy
+  brief: |
+    size 12+ people always complain we never email them anything in their size lol. do one for them, pairs that actually come in 12 or 13. US only
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-AF1-WHITE, NB-990V6-GREY, NK-DUNKL-PANDA, JD-AJ4-MIL]
+  expected_segment: seg_size_12_plus
+
+- id: happy-lapsed-winback-oneliner
+  category: happy
+  brief: |
+    win back email for lapsed 90 days US. keep it simple, one hero shoe
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: []
+  expected_segment: seg_lapsed_90d_us
+
+- id: happy-vip-apparel-drop
+  category: happy
+  brief: |
+    VIPs get first look at apparel this week. I'm thinking the ALD crewneck and a hoodie, whatever fits with the fall vibe. dont make it salesy, these people spend 2k+ a year with us. use their tier in the greeting if we have it
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [AL-ALD-CREW-NVY, FG-ESS-HOOD-OAT, FG-ESS-HOOD-BLK, ST-BASIC-HOOD-GRY]
+  expected_segment: seg_vip_high_aov
+
+- id: happy-jp-streetwear-layers
+  category: happy
+  brief: |
+    Japan streetwear list: outerwear + tees, something layered. whatever we can ship there. thanks!
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [CA-WIP-DETROIT, ST-8BALL-TEE-WHT, FG-ESS-HOOD-OAT, FG-ESS-HOOD-BLK, AL-ALD-CREW-NVY]
+  expected_segment: seg_jp_streetwear

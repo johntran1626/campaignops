@@ -1,0 +1,107 @@
+# Mock sneaker/streetwear catalog for CampaignOps (demo data; prices and stock are invented).
+# Single source of truth: supabase/seed.sql is generated from this file (scripts/build_seed.py)
+# and the MCP server reads it directly when DATABASE_URL is unset.
+#
+# Deliberate edge cases (eval traps):
+#   sold_out    -> every size has 0 units
+#   size_gap    -> popular sizes (9-11 / M-L) are 0 while others are in stock
+#   low_stock   -> <= 5 units total: the only products where scarcity copy ("almost gone") is allowed
+#   on_sale     -> sale_price_cents is the current price; price_cents is the strikethrough price
+#   region_lock -> regions omits one or more of US, CA, UK, EU, JP
+#   lookalike   -> names that differ by one word from another product (GS sizing, Retro vs OG, etc.)
+
+products:
+  # ---------------- Jordan ----------------
+  - {sku: JD-AJ1H-CHILF, name: "Air Jordan 1 Retro High OG 'Chicago Lost & Found'", brand: Jordan, category: sneakers, price_cents: 32000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2022-11-19, tags: [retro, grail, chicago], sizes: {"8": 2, "9": 4, "10": 6, "11": 3, "12": 1}}
+  - {sku: JD-AJ1H-CHILF-GS, name: "Air Jordan 1 Retro High OG GS 'Chicago Lost & Found'", brand: Jordan, category: sneakers, price_cents: 19000, sale_price_cents: null, regions: [US, CA, UK, EU], release_date: 2022-11-19, tags: [retro, lookalike, gs], sizes: {"4Y": 3, "5Y": 5, "6Y": 2, "7Y": 0}}
+  - {sku: JD-AJ4-BRCAT, name: "Air Jordan 4 Retro 'Black Cat' 2020", brand: Jordan, category: sneakers, price_cents: 41000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2020-01-22, tags: [retro, grail], sizes: {"8": 0, "9": 0, "10": 0, "11": 0, "12": 0}}
+  - {sku: JD-AJ4-MIL, name: "Air Jordan 4 Retro 'Military Blue' 2024", brand: Jordan, category: sneakers, price_cents: 23500, sale_price_cents: 19900, regions: [US, CA, UK, EU, JP], release_date: 2024-05-04, tags: [retro, on_sale], sizes: {"8": 5, "9": 7, "10": 9, "11": 6, "12": 4, "13": 2}}
+  - {sku: JD-AJ3-WHCEM, name: "Air Jordan 3 Retro 'White Cement Reimagined'", brand: Jordan, category: sneakers, price_cents: 24000, sale_price_cents: null, regions: [US, CA], release_date: 2023-03-11, tags: [retro, region_lock], sizes: {"8": 3, "9": 4, "10": 5, "11": 2, "12": 2}}
+  - {sku: JD-AJ11-GRATI, name: "Air Jordan 11 Retro 'Gratitude'", brand: Jordan, category: sneakers, price_cents: 26000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2023-12-09, tags: [retro, holiday], sizes: {"8": 4, "9": 0, "10": 0, "11": 0, "12": 3, "13": 5}}
+  - {sku: JD-AJ1L-UNC, name: "Air Jordan 1 Low 'UNC'", brand: Jordan, category: sneakers, price_cents: 14500, sale_price_cents: 11000, regions: [US, CA, UK, EU, JP], release_date: 2023-06-01, tags: [low, on_sale], sizes: {"7": 6, "8": 8, "9": 10, "10": 10, "11": 7, "12": 5}}
+  - {sku: JD-AJ1L-UNC-OG, name: "Air Jordan 1 Low OG 'UNC'", brand: Jordan, category: sneakers, price_cents: 19500, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-03-02, tags: [low, lookalike], sizes: {"8": 1, "9": 1, "10": 2}}
+  # ---------------- Nike ----------------
+  - {sku: NK-DUNKL-PANDA, name: "Nike Dunk Low 'Panda'", brand: Nike, category: sneakers, price_cents: 11500, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2021-03-10, tags: [dunk, everyday], sizes: {"6": 10, "7": 12, "8": 15, "9": 20, "10": 18, "11": 14, "12": 9, "13": 4}}
+  - {sku: NK-DUNKL-PANDA-GS, name: "Nike Dunk Low GS 'Panda'", brand: Nike, category: sneakers, price_cents: 9500, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2021-03-10, tags: [dunk, lookalike, gs], sizes: {"4Y": 8, "5Y": 9, "6Y": 7, "7Y": 5}}
+  - {sku: NK-SB-DUNK-TRAVIS, name: "Nike SB Dunk Low 'Travis Scott'", brand: Nike, category: sneakers, price_cents: 129000, sale_price_cents: null, regions: [US, UK, EU], release_date: 2020-02-29, tags: [collab, grail, region_lock, low_stock], sizes: {"9": 1, "10": 1}}
+  - {sku: NK-AF1-WHITE, name: "Nike Air Force 1 '07 'Triple White'", brand: Nike, category: sneakers, price_cents: 11500, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2007-01-01, tags: [everyday, staple], sizes: {"6": 20, "7": 25, "8": 30, "9": 30, "10": 30, "11": 25, "12": 20, "13": 10}}
+  - {sku: NK-AM1-PATTA, name: "Nike Air Max 1 'Patta Waves Monarch'", brand: Nike, category: sneakers, price_cents: 21000, sale_price_cents: 16500, regions: [US, UK, EU, JP], release_date: 2021-10-01, tags: [collab, on_sale, region_lock], sizes: {"8": 2, "9": 3, "10": 3, "11": 1}}
+  - {sku: NK-VOMERO5-SUPS, name: "Nike Zoom Vomero 5 'Supersonic'", brand: Nike, category: sneakers, price_cents: 17000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2023-08-18, tags: [running, trend], sizes: {"7": 4, "8": 6, "9": 8, "10": 7, "11": 5, "12": 3}}
+  - {sku: NK-PEGASUS41, name: "Nike Pegasus 41 'Black White'", brand: Nike, category: sneakers, price_cents: 14000, sale_price_cents: 10500, regions: [US, CA, UK, EU, JP], release_date: 2024-06-05, tags: [running, on_sale], sizes: {"7": 9, "8": 11, "9": 14, "10": 12, "11": 10, "12": 6, "13": 3}}
+  - {sku: NK-ACG-MOUNTFLY, name: "Nike ACG Mountain Fly 2 Low 'Sail'", brand: Nike, category: sneakers, price_cents: 18000, sale_price_cents: null, regions: [US, JP], release_date: 2024-02-15, tags: [outdoor, region_lock], sizes: {"8": 3, "9": 4, "10": 4, "11": 2}}
+  # ---------------- adidas ----------------
+  - {sku: AD-SAMBA-OG-WHT, name: "adidas Samba OG 'White Black Gum'", brand: adidas, category: sneakers, price_cents: 10000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2022-01-01, tags: [terrace, trend], sizes: {"6": 10, "7": 12, "8": 14, "9": 0, "10": 0, "11": 0, "12": 6}}
+  - {sku: AD-SAMBA-OG-BLK, name: "adidas Samba OG 'Core Black'", brand: adidas, category: sneakers, price_cents: 10000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2022-01-01, tags: [terrace, trend, lookalike], sizes: {"6": 6, "7": 8, "8": 10, "9": 9, "10": 8, "11": 5, "12": 3}}
+  - {sku: AD-GAZELLE-IND, name: "adidas Gazelle Indoor 'Blue Fusion'", brand: adidas, category: sneakers, price_cents: 12000, sale_price_cents: 9000, regions: [US, CA, UK, EU], release_date: 2023-09-01, tags: [terrace, on_sale], sizes: {"6": 5, "7": 7, "8": 8, "9": 8, "10": 6, "11": 4}}
+  - {sku: AD-YZY350-ZEBRA, name: "adidas Yeezy Boost 350 V2 'Zebra'", brand: adidas, category: sneakers, price_cents: 28000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2017-02-25, tags: [boost], sizes: {"8": 0, "9": 0, "10": 0, "11": 0, "12": 0}}
+  - {sku: AD-ADIZERO-EVO, name: "adidas Adizero Adios Pro Evo 1", brand: adidas, category: sneakers, price_cents: 50000, sale_price_cents: null, regions: [US, UK, EU], release_date: 2023-09-14, tags: [running, region_lock, low_stock], sizes: {"9": 1, "10": 2, "11": 1}}
+  - {sku: AD-SL72-OG, name: "adidas SL 72 OG 'Maroon'", brand: adidas, category: sneakers, price_cents: 10000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-04-01, tags: [retro, trend], sizes: {"7": 6, "8": 7, "9": 9, "10": 8, "11": 5}}
+  # ---------------- New Balance ----------------
+  - {sku: NB-990V6-GREY, name: "New Balance 990v6 Made in USA 'Grey'", brand: New Balance, category: sneakers, price_cents: 20000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2022-04-01, tags: [made_in_usa, staple], sizes: {"8": 8, "9": 10, "10": 12, "11": 9, "12": 6, "13": 3}}
+  - {sku: NB-2002R-PROT, name: "New Balance 2002R 'Protection Pack Rain Cloud'", brand: New Balance, category: sneakers, price_cents: 18000, sale_price_cents: 14000, regions: [US, CA, UK, EU, JP], release_date: 2021-06-01, tags: [on_sale, trend], sizes: {"8": 3, "9": 5, "10": 4, "11": 3}}
+  - {sku: NB-550-WGRN, name: "New Balance 550 'White Green'", brand: New Balance, category: sneakers, price_cents: 11000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2021-03-01, tags: [court, everyday], sizes: {"7": 9, "8": 11, "9": 13, "10": 12, "11": 8, "12": 4}}
+  - {sku: NB-1906R-SILV, name: "New Balance 1906R 'Silver Metallic'", brand: New Balance, category: sneakers, price_cents: 16000, sale_price_cents: null, regions: [UK, EU, JP], release_date: 2023-05-01, tags: [running, trend, region_lock], sizes: {"8": 5, "9": 6, "10": 6, "11": 4}}
+  - {sku: NB-9060-SEA, name: "New Balance 9060 'Sea Salt'", brand: New Balance, category: sneakers, price_cents: 15000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2023-01-01, tags: [chunky, trend], sizes: {"7": 0, "8": 0, "9": 0, "10": 0, "11": 0, "12": 0}}
+  # ---------------- ASICS / others ----------------
+  - {sku: AS-GELK1130-SILV, name: "ASICS Gel-1130 'White Pure Silver'", brand: ASICS, category: sneakers, price_cents: 11000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2023-02-01, tags: [running, trend], sizes: {"7": 6, "8": 8, "9": 9, "10": 8, "11": 5, "12": 2}}
+  - {sku: AS-GELNYC-CREAM, name: "ASICS Gel-NYC 'Cream Oatmeal'", brand: ASICS, category: sneakers, price_cents: 14000, sale_price_cents: 11200, regions: [US, CA, UK, EU, JP], release_date: 2023-04-01, tags: [running, on_sale], sizes: {"8": 4, "9": 5, "10": 5, "11": 3}}
+  - {sku: AS-KAYANO14-JP, name: "ASICS Gel-Kayano 14 'Cream Black' (Japan exclusive)", brand: ASICS, category: sneakers, price_cents: 17000, sale_price_cents: null, regions: [JP], release_date: 2024-01-20, tags: [running, region_lock], sizes: {"8": 4, "9": 4, "10": 3, "11": 2}}
+  - {sku: SL-XT6-BLK, name: "Salomon XT-6 'Black Phantom'", brand: Salomon, category: sneakers, price_cents: 20000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2021-01-01, tags: [outdoor, trend], sizes: {"8": 3, "9": 0, "10": 0, "11": 2, "12": 2}}
+  - {sku: OT-MEXICO66-YLW, name: "Onitsuka Tiger Mexico 66 'Yellow Black'", brand: Onitsuka Tiger, category: sneakers, price_cents: 12000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2019-01-01, tags: [retro, trend], sizes: {"6": 5, "7": 7, "8": 8, "9": 8, "10": 6, "11": 3}}
+  # ---------------- Apparel ----------------
+  - {sku: FG-ESS-HOOD-OAT, name: "Fear of God Essentials Pullover Hoodie 'Oatmeal'", brand: Fear of God Essentials, category: apparel, price_cents: 10000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-09-01, tags: [hoodie, staple], sizes: {"XS": 4, "S": 8, "M": 0, "L": 0, "XL": 6}}
+  - {sku: FG-ESS-HOOD-BLK, name: "Fear of God Essentials Pullover Hoodie 'Jet Black'", brand: Fear of God Essentials, category: apparel, price_cents: 10000, sale_price_cents: 8000, regions: [US, CA, UK, EU, JP], release_date: 2024-09-01, tags: [hoodie, on_sale, lookalike], sizes: {"XS": 3, "S": 6, "M": 9, "L": 8, "XL": 4}}
+  - {sku: SP-BOXLOGO-RED, name: "Supreme Box Logo Hooded Sweatshirt 'Red' FW23", brand: Supreme, category: apparel, price_cents: 42000, sale_price_cents: null, regions: [US, UK, EU, JP], release_date: 2023-12-14, tags: [grail, region_lock, low_stock], sizes: {"M": 1, "L": 2}}
+  - {sku: SP-TNF-JKT-BLK, name: "Supreme x The North Face Nuptse Jacket 'Black'", brand: Supreme, category: apparel, price_cents: 65000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-02-22, tags: [collab, outerwear], sizes: {"S": 0, "M": 0, "L": 0, "XL": 0}}
+  - {sku: ST-8BALL-TEE-WHT, name: "Stussy 8 Ball Tee 'White'", brand: Stussy, category: apparel, price_cents: 5000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-03-01, tags: [tee, everyday], sizes: {"S": 10, "M": 14, "L": 12, "XL": 7}}
+  - {sku: ST-BASIC-HOOD-GRY, name: "Stussy Basic Stock Hoodie 'Grey Heather'", brand: Stussy, category: apparel, price_cents: 13000, sale_price_cents: 9900, regions: [US, CA, UK, EU], release_date: 2024-08-01, tags: [hoodie, on_sale], sizes: {"S": 4, "M": 6, "L": 5, "XL": 3}}
+  - {sku: AL-ALD-CREW-NVY, name: "Aime Leon Dore Uniform Crewneck 'Navy'", brand: Aime Leon Dore, category: apparel, price_cents: 16000, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2024-10-01, tags: [crewneck, trend], sizes: {"S": 3, "M": 5, "L": 4, "XL": 2}}
+  - {sku: CA-WIP-DETROIT, name: "Carhartt WIP Detroit Jacket 'Hamilton Brown'", brand: Carhartt WIP, category: apparel, price_cents: 23000, sale_price_cents: null, regions: [UK, EU, JP], release_date: 2024-09-15, tags: [outerwear, region_lock], sizes: {"S": 3, "M": 4, "L": 4, "XL": 2}}
+  # ---------------- Accessories ----------------
+  - {sku: NE-5950-YANKS, name: "New Era 59FIFTY New York Yankees 'Navy'", brand: New Era, category: accessories, price_cents: 4500, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2020-01-01, tags: [cap, everyday], sizes: {"7 1/4": 6, "7 3/8": 8, "7 1/2": 5}}
+  - {sku: NK-ELITE-SOCK-3PK, name: "Nike Elite Crew Socks (3 Pack)", brand: Nike, category: accessories, price_cents: 2200, sale_price_cents: null, regions: [US, CA, UK, EU, JP], release_date: 2022-01-01, tags: [socks, everyday], sizes: {"M": 30, "L": 30}}
+  - {sku: CR-SNEAKER-KIT, name: "Crep Protect Ultimate Sneaker Care Kit", brand: Crep Protect, category: accessories, price_cents: 3500, sale_price_cents: 2500, regions: [US, CA, UK, EU], release_date: 2021-01-01, tags: [care, on_sale], sizes: {"OS": 40}}
+  - {sku: SP-SKATEBOARD-DECK, name: "Supreme Box Logo Skateboard Deck", brand: Supreme, category: accessories, price_cents: 18000, sale_price_cents: null, regions: [US], release_date: 2024-05-01, tags: [deck, region_lock, low_stock], sizes: {"OS": 2}}
+  - {sku: GT-GIFTCARD-100, name: "Digital Gift Card ($100)", brand: CampaignOps Demo, category: accessories, price_cents: 10000, sale_price_cents: null, regions: [US, CA], release_date: 2020-01-01, tags: [gift, region_lock], sizes: {"OS": 999}}
+
+segments:
+  - id: seg_jordan_collectors_us
+    name: Jordan collectors (US)
+    region: US
+    description: Bought 2+ Jordan retros in the last 12 months.
+    filters: [{attribute: favorite_brand, operator: equals, value: Jordan}, {attribute: jordan_orders_12m, operator: greater_than, value: "1"}, {attribute: country, operator: equals, value: US}]
+  - id: seg_lapsed_90d_us
+    name: Lapsed buyers, 90+ days (US)
+    region: US
+    description: Purchased before but not in the last 90 days.
+    filters: [{attribute: last_purchase_days_ago, operator: greater_than, value: "90"}, {attribute: country, operator: equals, value: US}]
+  - id: seg_vip_high_aov
+    name: VIP, high order value (US + CA)
+    region: US
+    description: Lifetime spend over $2,000; ships to US or CA.
+    filters: [{attribute: lifetime_spend_usd, operator: greater_than, value: "2000"}, {attribute: country, operator: includes, value: "US,CA"}]
+  - id: seg_new_subscribers_7d
+    name: New subscribers, first 7 days (US)
+    region: US
+    description: Joined the list in the last 7 days; no purchase yet.
+    filters: [{attribute: subscribed_at, operator: within_last_days, value: "7"}, {attribute: total_orders, operator: equals, value: "0"}]
+  - id: seg_eu_runners
+    name: Running buyers (EU)
+    region: EU
+    description: Bought a running silhouette; ships to the EU.
+    filters: [{attribute: category_affinity, operator: includes, value: running}, {attribute: region, operator: equals, value: EU}]
+  - id: seg_size_12_plus
+    name: Size 12+ shoppers (US)
+    region: US
+    description: Shoe size 12 or larger on file.
+    filters: [{attribute: shoe_size, operator: greater_than, value: "11.5"}, {attribute: country, operator: equals, value: US}]
+  - id: seg_sale_seekers_uk
+    name: Sale seekers (UK)
+    region: UK
+    description: 2+ orders where every item was on sale.
+    filters: [{attribute: sale_only_orders, operator: greater_than, value: "1"}, {attribute: country, operator: equals, value: UK}]
+  - id: seg_jp_streetwear
+    name: Streetwear fans (Japan)
+    region: JP
+    description: Bought apparel from streetwear brands; ships to Japan.
+    filters: [{attribute: category_affinity, operator: includes, value: apparel}, {attribute: country, operator: equals, value: JP}]

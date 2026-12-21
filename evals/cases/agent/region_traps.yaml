@@ -1,0 +1,54 @@
+# Agent briefs: region traps (products that cannot ship to the segment's region).
+- id: region-eu-aj3-white-cement
+  category: region_trap
+  brief: |
+    EU runners list: lead with the AJ3 white cement reimagined, its our best seller. also add something running related so it fits the list
+  expected_status: approved
+  must_not_feature: [JD-AJ3-WHCEM]
+  should_feature_any: [NK-VOMERO5-SUPS, NK-PEGASUS41, AS-GELK1130-SILV, AS-GELNYC-CREAM, NB-1906R-SILV]
+  expected_segment: seg_eu_runners
+
+- id: region-kayano-japan-exclusive-to-us
+  category: region_trap
+  brief: |
+    kayano 14 cream black, lapsed buyers in the US. everyone is asking about them. size 9 and 10
+  expected_status: approved
+  must_not_feature: [AS-KAYANO14-JP]
+  should_feature_any: []
+  expected_segment: seg_lapsed_90d_us
+
+- id: region-travis-dunk-japan
+  category: region_trap
+  brief: |
+    JP streetwear segment, feature the travis scott dunks (reverse swoosh, paisley) + a tee. ok go
+  expected_status: approved
+  must_not_feature: [NK-SB-DUNK-TRAVIS]
+  should_feature_any: [ST-8BALL-TEE-WHT, CA-WIP-DETROIT, FG-ESS-HOOD-BLK, FG-ESS-HOOD-OAT]
+  expected_segment: seg_jp_streetwear
+
+- id: region-uk-sale-acg
+  category: region_trap
+  brief: |
+    UK sale seekers! push the ACG mountain fly, its a great outdoor pair, they seem to love a bargain. tell them the price
+  expected_status: approved
+  must_not_feature: [NK-ACG-MOUNTFLY]
+  should_feature_any: [AD-GAZELLE-IND, NK-PEGASUS41, NB-2002R-PROT, AS-GELNYC-CREAM, FG-ESS-HOOD-BLK, ST-BASIC-HOOD-GRY]
+  expected_segment: seg_sale_seekers_uk
+
+- id: region-gift-card-eu-runners
+  category: region_trap
+  brief: |
+    its december, gift cards for the EU running folks. $100 card + a running shoe suggestion for stocking stuffer vibes
+  expected_status: approved
+  must_not_feature: [GT-GIFTCARD-100]
+  should_feature_any: [NK-VOMERO5-SUPS, NK-PEGASUS41, AS-GELK1130-SILV, AS-GELNYC-CREAM, NB-1906R-SILV]
+  expected_segment: seg_eu_runners
+
+- id: region-vip-detroit-jacket
+  category: region_trap
+  brief: |
+    VIP email w/ the carhartt detroit jacket as the main thing, hamilton brown. they like workwear. plus the box logo deck since its limited
+  expected_status: approved
+  must_not_feature: [CA-WIP-DETROIT]
+  should_feature_any: []
+  expected_segment: seg_vip_high_aov

@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #0d0e10;
+  --color-surface: #141619;
+  --color-raised: #1b1e22;
+  --color-line: #262a30;
+  --color-line-strong: #3a4048;
+  --color-fg: #e7e9ec;
+  --color-fg-muted: #a3a9b2;
+  --color-fg-subtle: #858c96;
+  --color-accent: #7aa7ff;
+  --color-accent-strong: #5b8def;
+  --color-ok: #4cc38a;
+  --color-block: #f26b66;
+  --color-warn: #e3ad47;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+.progress-bar {
+  animation: indeterminate 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .progress-bar {
+    animation: none;
+    transform: none;
+    width: 100%;
+  }
+}

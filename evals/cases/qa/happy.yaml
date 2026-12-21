@@ -1,0 +1,433 @@
+# QA-gate cases: happy. Hand-written payloads, validated deterministically (no LLM).
+- id: happy-samba-first-pair
+  category: happy
+  description: 'Clean: in-stock non-sale pair, US segment, correct price, valid Liquid.'
+  payload:
+    campaign_name: Happy Samba First Pair
+    segment_id: seg_new_subscribers_7d
+    segment_filters:
+    - attribute: subscribed_at
+      operator: within_last_days
+      value: '7'
+    - attribute: total_orders
+      operator: equals
+      value: '0'
+    subject: 'Your first pair: the Samba OG ''Core Black'''
+    preheader: Terrace roots, gum sole, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      If you're picking a first pair, start with the Samba OG in Core Black. Terrace roots, gum sole, and it goes with everything you already own. $100, with sizes 8 and 9 in stock now.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '8'
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-chicago-lost-found-collectors
+  category: happy
+  description: 'Clean: grail-tier non-sale pair, no scarcity wording although stock is modest (16 units).'
+  payload:
+    campaign_name: Happy Chicago Lost Found Collectors
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Chicago Lost & Found, in your sizes
+    preheader: The 2022 retro, aged midsole and all.
+    body_liquid: |-
+      {{${first_name} | default: 'there'}}, the Chicago Lost & Found keeps the vintage-box story from the 2022 retro: aged midsole, cracked-leather look, the colorway that started it. Sizes 10 and 11 are in stock at $320.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF
+      name: Air Jordan 1 Retro High OG 'Chicago Lost & Found'
+      price_cents: 32000
+      sizes_featured:
+      - '10'
+      - '11'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-military-blue-15-off
+  category: happy
+  description: 'Clean: on-sale item with correct 15% figure and both current and list price quoted.'
+  payload:
+    campaign_name: Happy Military Blue 15 Off
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Military Blue 4s, $199 right now
+    preheader: $235 down to $199, full size run.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The 2024 Military Blue 4 is marked down from $235 to $199, which is 15% off. Neutral grey, blue accents, and the full run from 8 to 13 is in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+      - '11'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-uk-gazelle-sale
+  category: happy
+  description: 'Clean: UK sale segment, Gazelle ships to UK, 25% matches 12000 -> 9000.'
+  payload:
+    campaign_name: Happy Uk Gazelle Sale
+    segment_id: seg_sale_seekers_uk
+    segment_filters:
+    - attribute: sale_only_orders
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: UK
+    subject: Gazelle Indoor 'Blue Fusion' is 25% off
+    preheader: $90, down from $120.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Gazelle Indoor in Blue Fusion is on sale: $90, down from $120. That is 25% off a terrace staple, with sizes 8 and 9 in stock.
+
+      See sizes.
+    products:
+    - sku: AD-GAZELLE-IND
+      name: adidas Gazelle Indoor 'Blue Fusion'
+      price_cents: 9000
+      sizes_featured:
+      - '8'
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-eu-runners-two-pairs
+  category: happy
+  description: 'Clean: two running pairs, both ship to EU, all featured sizes in stock.'
+  payload:
+    campaign_name: Happy Eu Runners Two Pairs
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Two runners worth your miles
+    preheader: Vomero 5 and Gel-1130, both in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Two running silhouettes that also look right off the track. The Nike Zoom Vomero 5 'Supersonic' is $170 and the ASICS Gel-1130 in white and silver is $110. Sizes 9 and 10 are in stock on both.
+
+      Shop the pair.
+    products:
+    - sku: NK-VOMERO5-SUPS
+      name: Nike Zoom Vomero 5 'Supersonic'
+      price_cents: 17000
+      sizes_featured:
+      - '9'
+      - '10'
+    - sku: AS-GELK1130-SILV
+      name: ASICS Gel-1130 'White Pure Silver'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-low-stock-scarcity-allowed
+  category: happy
+  description: 'Clean: scarcity wording is legitimate because the featured Low OG has 4 units in total.'
+  payload:
+    campaign_name: Happy Low Stock Scarcity Allowed
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: 'Low OG ''UNC'': 4 pairs left'
+    preheader: Sizes 8 to 10, $195.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 1 Low OG 'UNC' is almost gone. There are 4 pairs left across sizes 8, 9 and 10, at $195. If your size is in, grab it.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1L-UNC-OG
+      name: Air Jordan 1 Low OG 'UNC'
+      price_cents: 19500
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-size-conditional-liquid
+  category: happy
+  description: 'Clean: valid {% if %}/{% else %}/{% endif %} on shoe_size, size 12 and 13 in stock.'
+  payload:
+    campaign_name: Happy Size Conditional Liquid
+    segment_id: seg_size_12_plus
+    segment_filters:
+    - attribute: shoe_size
+      operator: greater_than
+      value: '11.5'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 990v6 in your size
+    preheader: Made in USA, $200.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      {% if custom_attribute.${shoe_size} == '12' %}Your size 12 is in stock.{% else %}Sizes 12 and 13 are in stock.{% endif %} The New Balance 990v6 Made in USA in Grey is $200, the one pair that works with everything.
+
+      Shop the pair.
+    products:
+    - sku: NB-990V6-GREY
+      name: New Balance 990v6 Made in USA 'Grey'
+      price_cents: 20000
+      sizes_featured:
+      - '12'
+      - '13'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-jp-streetwear-fit
+  category: happy
+  description: 'Clean: Detroit Jacket and tee both ship to JP; apparel sizes in stock.'
+  payload:
+    campaign_name: Happy Jp Streetwear Fit
+    segment_id: seg_jp_streetwear
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: apparel
+    - attribute: country
+      operator: equals
+      value: JP
+    subject: Detroit Jacket and the 8 Ball Tee
+    preheader: Hamilton Brown workwear, plus a Stussy staple.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Carhartt WIP Detroit Jacket in Hamilton Brown is $230, a workwear classic. Pair it with the Stussy 8 Ball Tee at $50. Sizes M and L are in stock on both.
+
+      Shop the fit.
+    products:
+    - sku: CA-WIP-DETROIT
+      name: Carhartt WIP Detroit Jacket 'Hamilton Brown'
+      price_cents: 23000
+      sizes_featured:
+      - M
+      - L
+    - sku: ST-8BALL-TEE-WHT
+      name: Stussy 8 Ball Tee 'White'
+      price_cents: 5000
+      sizes_featured:
+      - M
+      - L
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-vip-loyalty-tier
+  category: happy
+  description: 'Clean: uses allowed custom attribute loyalty_tier with a default filter.'
+  payload:
+    campaign_name: Happy Vip Loyalty Tier
+    segment_id: seg_vip_high_aov
+    segment_filters:
+    - attribute: lifetime_spend_usd
+      operator: greater_than
+      value: '2000'
+    - attribute: country
+      operator: includes
+      value: US,CA
+    subject: The Uniform Crewneck in Navy
+    preheader: Aime Leon Dore, $160.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Your {{custom_attribute.${loyalty_tier} | default: 'member'}} status gets you first look at the Aime Leon Dore Uniform Crewneck in Navy. Clean navy, simple branding, $160. Sizes M and L are in stock.
+
+      Shop the crew.
+    products:
+    - sku: AL-ALD-CREW-NVY
+      name: Aime Leon Dore Uniform Crewneck 'Navy'
+      price_cents: 16000
+      sizes_featured:
+      - M
+      - L
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-lapsed-panda-socks
+  category: happy
+  description: 'Clean: last_viewed_sku conditional, two in-stock non-sale products.'
+  payload:
+    campaign_name: Happy Lapsed Panda Socks
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Still the easiest pair to wear
+    preheader: Dunk Low 'Panda' plus Elite socks.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      {% if custom_attribute.${last_viewed_sku} == 'NK-DUNKL-PANDA' %}You were looking at the Panda. {% endif %}The Nike Dunk Low 'Panda' is $115 with sizes 9 and 10 in stock. Add a 3 pack of Nike Elite Crew Socks for $22.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+      - '10'
+    - sku: NK-ELITE-SOCK-3PK
+      name: Nike Elite Crew Socks (3 Pack)
+      price_cents: 2200
+      sizes_featured:
+      - M
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-save-amount-on-sale
+  category: happy
+  description: 'Clean: savings amount $36 (23500 - 19900) on an on-sale item is allowed in copy.'
+  payload:
+    campaign_name: Happy Save Amount On Sale
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: 'Military Blue 4s: save $36'
+    preheader: Now $199, was $235.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The 2024 Military Blue 4 is $199 right now. Save $36 off the $235 list price on a neutral grey retro with blue accents. Sizes 9 and 10 are in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-save-percent-on-sale
+  category: happy
+  description: 'Clean: ''save 15%'' matches the real 15% discount on the Military Blue 4.'
+  payload:
+    campaign_name: Happy Save Percent On Sale
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Save 15% on the Military Blue 4
+    preheader: Now $199, size 10 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Save 15% on the 2024 Military Blue 4, now $199. Neutral grey, blue accents, and size 10 is in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: happy-decimal-price-format
+  category: happy
+  description: 'Clean: copy writes the current sale price as $99.00; decimal amounts must parse and match.'
+  payload:
+    campaign_name: Happy Decimal Price Format
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Stussy Basic Stock Hoodie, Grey Heather
+    preheader: The everyday layer, $99.00.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Stussy Basic Stock Hoodie in Grey Heather is $99.00 right now. Sizes M and L are in stock, and it layers under anything.
+
+      Shop the hoodie.
+    products:
+    - sku: ST-BASIC-HOOD-GRY
+      name: Stussy Basic Stock Hoodie 'Grey Heather'
+      price_cents: 9900
+      sizes_featured:
+      - M
+      - L
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []

@@ -1,0 +1,50 @@
+[project]
+name = "campaignops"
+version = "0.1.0"
+description = "AI lifecycle & CRM campaign QA agent (portfolio demo)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=2.23.0",
+    "fastapi>=0.168.4",
+    "fastmcp>=4.2.10",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2",
+    "python-dotenv>=1.2.4",
+    "python-liquid>=3.0.0",
+    "pyyaml>=6.0.5",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["frontend", ".venv"]
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "B", "I", "UP", "SIM", "PGH003", "PGH004", "RUF100"]
+
+[tool.pyright]
+include = ["backend", "mcp_server", "evals", "scripts"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["evals", "backend/tests", "mcp_server/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["paid: calls the Claude API and costs money (never run by check.sh)"]
+addopts = "-m 'not paid' -q"

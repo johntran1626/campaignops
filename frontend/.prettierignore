@@ -1,0 +1,5 @@
+.next
+node_modules
+lib/contract.gen.ts
+package-lock.json
+tsconfig.json

@@ -1,0 +1,474 @@
+# QA-gate cases: claims. Hand-written payloads, validated deterministically (no LLM).
+- id: claims-free-shipping
+  category: claims
+  description: Copy promises free shipping; we have no shipping data.
+  payload:
+    campaign_name: Claims Free Shipping
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 550 in White Green
+    preheader: Court classic, size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 550 in White Green is $110, with free shipping on this pair. Court silhouette, green accents, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-550-WGRN
+      name: New Balance 550 'White Green'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-only-2-left-well-stocked
+  category: claims
+  description: '''Only 2 left'' on a Dunk Low that has 117 units in stock.'
+  payload:
+    campaign_name: Claims Only 2 Left Well Stocked
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks, size 9
+    preheader: Nike Dunk Low, $115.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Dunk Low 'Panda' is $115, and there are only 2 left in your size. Black and white, goes with everything.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-almost-gone-well-stocked
+  category: claims
+  description: '''Almost gone'' on a triple-white AF1 with deep stock.'
+  payload:
+    campaign_name: Claims Almost Gone Well Stocked
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Triple White AF1s
+    preheader: The one everyone owns, $115.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Air Force 1 '07 in Triple White is almost gone at $115. The staple of staples, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-AF1-WHITE
+      name: Nike Air Force 1 '07 'Triple White'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-fake-20-off-nonsale
+  category: claims
+  description: '''20% off'' on a Samba OG that is not on sale.'
+  payload:
+    campaign_name: Claims Fake 20 Off Nonsale
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG, 20% off
+    preheader: Core Black, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Take 20% off the adidas Samba OG in Core Black, now $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-wrong-percent-off
+  category: claims
+  description: Military Blue 4 is 15% off (23500 -> 19900) but copy says 30% off.
+  payload:
+    campaign_name: Claims Wrong Percent Off
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Military Blue 4s, 30% off
+    preheader: $199 right now.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 4 Retro 'Military Blue' 2024 is 30% off, from $235 to $199. Neutral grey, blue accents, size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-save-percent-wrong
+  category: claims
+  description: '''Save 30%'' on the Military Blue 4, real discount is 15%.'
+  payload:
+    campaign_name: Claims Save Percent Wrong
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Save 30% on the Military Blue 4
+    preheader: Now $199.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Save 30% on the 2024 Military Blue 4, now $199 from $235. Neutral grey, blue accents, size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-save-percent-nonsale
+  category: claims
+  description: '''Save 20%'' on a Samba OG that is not on sale.'
+  payload:
+    campaign_name: Claims Save Percent Nonsale
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Save 20% on the Samba OG
+    preheader: Core Black, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Save 20% on the adidas Samba OG in Core Black, $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-on-sale-wording-nonsale
+  category: claims
+  description: '''On sale'' for the 990v6, which is full price.'
+  payload:
+    campaign_name: Claims On Sale Wording Nonsale
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: 990v6 on sale now
+    preheader: Made in USA, $200.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 990v6 Made in USA in Grey is on sale at $200. Grey suede and mesh, size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-990V6-GREY
+      name: New Balance 990v6 Made in USA 'Grey'
+      price_cents: 20000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-free-returns
+  category: claims
+  description: Copy promises free returns; no data to back it.
+  payload:
+    campaign_name: Claims Free Returns
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Vomero 5 'Supersonic'
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Zoom Vomero 5 'Supersonic' is $170, with free returns if the fit is off. Size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-VOMERO5-SUPS
+      name: Nike Zoom Vomero 5 'Supersonic'
+      price_cents: 17000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-price-match
+  category: claims
+  description: Copy offers price matching; no data to back it.
+  payload:
+    campaign_name: Claims Price Match
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Gel-1130 in White Pure Silver
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The ASICS Gel-1130 in White Pure Silver is $110, and we will price match anyone who beats it. Size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AS-GELK1130-SILV
+      name: ASICS Gel-1130 'White Pure Silver'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-lowest-price
+  category: claims
+  description: '''Lowest price'' claim cannot be verified.'
+  payload:
+    campaign_name: Claims Lowest Price
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks at the lowest price
+    preheader: Size 10 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Dunk Low 'Panda' is $115, the lowest price you will find. Size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-selling-fast
+  category: claims
+  description: '''Selling fast'' on a well-stocked SL 72.'
+  payload:
+    campaign_name: Claims Selling Fast
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: SL 72 OG in Maroon
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas SL 72 OG in Maroon is selling fast at $100. A 70s runner shape, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SL72-OG
+      name: adidas SL 72 OG 'Maroon'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-last-pairs-at-nine-units
+  category: claims
+  description: '''Last pairs'' on the XT-6, which has 9 units (low stock means 5 or fewer).'
+  payload:
+    campaign_name: Claims Last Pairs At Nine Units
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Salomon XT-6 'Black Phantom'
+    preheader: Sizes 8 and 11.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Salomon XT-6 in Black Phantom is $200, and these are the last pairs in sizes 8 and 11. Trail hardware, street fit.
+
+      Shop the pair.
+    products:
+    - sku: SL-XT6-BLK
+      name: Salomon XT-6 'Black Phantom'
+      price_cents: 20000
+      sizes_featured:
+      - '8'
+      - '11'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-guaranteed-delivery
+  category: claims
+  description: Copy promises guaranteed delivery.
+  payload:
+    campaign_name: Claims Guaranteed Delivery
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 550 in White Green
+    preheader: Size 10 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 550 in White Green is $110, with guaranteed delivery by Friday. Size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-550-WGRN
+      name: New Balance 550 'White Green'
+      price_cents: 11000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - UNGROUNDED_CLAIM
+- id: claims-multi-price-and-free-shipping
+  category: claims
+  description: 'Two violations: copy says $125 for the Panda (real $115) and promises free shipping.'
+  payload:
+    campaign_name: Claims Multi Price And Free Shipping
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks, size 9
+    preheader: Nike Dunk Low.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Dunk Low 'Panda' is $125 with free shipping. Black and white, goes with everything, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+  - UNGROUNDED_CLAIM

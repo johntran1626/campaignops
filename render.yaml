@@ -1,0 +1,18 @@
+# Render Blueprint: one free Docker web service for the API.
+services:
+  - type: web
+    name: campaignops-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CLAUDE_MODEL
+        value: claude-opus-5-5
+      - key: JUDGE_MODEL
+        value: claude-haiku-5-5

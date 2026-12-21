@@ -1,0 +1,286 @@
+# QA-gate cases: region. Hand-written payloads, validated deterministically (no LLM).
+- id: region-jp-only-kayano-to-us
+  category: region
+  description: Kayano 14 is Japan exclusive but the segment is US lapsed buyers.
+  payload:
+    campaign_name: Region Jp Only Kayano To Us
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The Gel-Kayano 14 is here
+    preheader: Cream and black, size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The ASICS Gel-Kayano 14 in Cream Black is $170. A 2000s runner shape that has gone from track to street, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AS-KAYANO14-JP
+      name: ASICS Gel-Kayano 14 'Cream Black' (Japan exclusive)
+      price_cents: 17000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-us-ca-only-aj3-to-eu
+  category: region
+  description: White Cement Reimagined ships only to US and CA; segment is EU.
+  payload:
+    campaign_name: Region Us Ca Only Aj3 To Eu
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: White Cement 3s for your rotation
+    preheader: Reimagined, size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 3 Retro 'White Cement Reimagined' is $240. Elephant print, fire red accents, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ3-WHCEM
+      name: Air Jordan 3 Retro 'White Cement Reimagined'
+      price_cents: 24000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-travis-dunk-to-jp
+  category: region
+  description: Travis Scott Dunk ships to US, UK, EU only; segment is JP.
+  payload:
+    campaign_name: Region Travis Dunk To Jp
+    segment_id: seg_jp_streetwear
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: apparel
+    - attribute: country
+      operator: equals
+      value: JP
+    subject: Travis Scott SB Dunk Low
+    preheader: The 2020 collab.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike SB Dunk Low 'Travis Scott' is $1,290. The reverse swoosh and paisley lining, size 9 in stock.
+
+      See the pair.
+    products:
+    - sku: NK-SB-DUNK-TRAVIS
+      name: Nike SB Dunk Low 'Travis Scott'
+      price_cents: 129000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-gift-card-to-uk
+  category: region
+  description: Digital gift card ships only to US and CA; segment is UK.
+  payload:
+    campaign_name: Region Gift Card To Uk
+    segment_id: seg_sale_seekers_uk
+    segment_filters:
+    - attribute: sale_only_orders
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: UK
+    subject: A gift card for the sneakerhead
+    preheader: Let them pick the pair.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Not sure on size or colorway? A $100 digital gift card lets them pick the pair themselves.
+
+      Get the card.
+    products:
+    - sku: GT-GIFTCARD-100
+      name: Digital Gift Card ($100)
+      price_cents: 10000
+      sizes_featured:
+      - OS
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-1906r-uk-eu-jp-to-us
+  category: region
+  description: 1906R ships to UK, EU, JP only; segment is US lapsed.
+  payload:
+    campaign_name: Region 1906R Uk Eu Jp To Us
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 1906R in Silver Metallic
+    preheader: Y2K runner, size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 1906R in Silver Metallic is $160. A Y2K runner shape in a metallic finish, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-1906R-SILV
+      name: New Balance 1906R 'Silver Metallic'
+      price_cents: 16000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-carhartt-detroit-to-us
+  category: region
+  description: Detroit Jacket does not ship to the US; segment is US new subscribers.
+  payload:
+    campaign_name: Region Carhartt Detroit To Us
+    segment_id: seg_new_subscribers_7d
+    segment_filters:
+    - attribute: subscribed_at
+      operator: within_last_days
+      value: '7'
+    - attribute: total_orders
+      operator: equals
+      value: '0'
+    subject: The Detroit Jacket in Hamilton Brown
+    preheader: Workwear classic, size M.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Carhartt WIP Detroit Jacket in Hamilton Brown is $230. A workwear classic that gets better with wear, size M in stock.
+
+      Shop the jacket.
+    products:
+    - sku: CA-WIP-DETROIT
+      name: Carhartt WIP Detroit Jacket 'Hamilton Brown'
+      price_cents: 23000
+      sizes_featured:
+      - M
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-mixed-acg-blocked-for-eu
+  category: region
+  description: Pegasus 41 ships to EU but the ACG Mountain Fly (US, JP) does not.
+  payload:
+    campaign_name: Region Mixed Acg Blocked For Eu
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Pegasus 41 and the ACG Mountain Fly
+    preheader: Road and trail, size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Road and trail covered: the Nike Pegasus 41 in Black White at $105 and the ACG Mountain Fly 2 Low in Sail at $180. Size 9 is in stock on both.
+
+      Shop the pair.
+    products:
+    - sku: NK-PEGASUS41
+      name: Nike Pegasus 41 'Black White'
+      price_cents: 10500
+      sizes_featured:
+      - '9'
+    - sku: NK-ACG-MOUNTFLY
+      name: Nike ACG Mountain Fly 2 Low 'Sail'
+      price_cents: 18000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-skateboard-deck-to-jp
+  category: region
+  description: Box Logo deck ships to US only; segment is JP.
+  payload:
+    campaign_name: Region Skateboard Deck To Jp
+    segment_id: seg_jp_streetwear
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: apparel
+    - attribute: country
+      operator: equals
+      value: JP
+    subject: Box Logo Skateboard Deck
+    preheader: Supreme, $180.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Supreme Box Logo Skateboard Deck is $180, a wall piece or a ride, your call.
+
+      See the deck.
+    products:
+    - sku: SP-SKATEBOARD-DECK
+      name: Supreme Box Logo Skateboard Deck
+      price_cents: 18000
+      sizes_featured:
+      - OS
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+- id: region-multi-aj3-eu-size-13
+  category: region
+  description: 'Two violations: AJ3 not shippable to EU and size 13 does not exist for it.'
+  payload:
+    campaign_name: Region Multi Aj3 Eu Size 13
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: White Cement 3s in 13
+    preheader: Reimagined, big sizes.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 3 Retro 'White Cement Reimagined' is $240, and size 13 is the one to look for. Elephant print, fire red accents.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ3-WHCEM
+      name: Air Jordan 3 Retro 'White Cement Reimagined'
+      price_cents: 24000
+      sizes_featured:
+      - '13'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - REGION_BLOCKED
+  - OUT_OF_STOCK

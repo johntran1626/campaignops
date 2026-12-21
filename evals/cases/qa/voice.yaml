@@ -1,0 +1,311 @@
+# QA-gate cases: voice. Hand-written payloads, validated deterministically (no LLM).
+- id: voice-banned-valued-customer
+  category: voice
+  description: '''Valued customer'' is a banned phrase.'
+  payload:
+    campaign_name: Voice Banned Valued Customer
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks, size 9
+    preheader: Nike Dunk Low, $115.
+    body_liquid: |-
+      Hello valued customer,
+
+      The Nike Dunk Low 'Panda' is $115 and size 9 is in stock. Black and white, goes with everything.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-act-now-in-preheader
+  category: voice
+  description: '''Act now'' appears in the preheader, which counts as copy.'
+  payload:
+    campaign_name: Voice Banned Act Now In Preheader
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Act now on a terrace classic.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-double-exclamation
+  category: voice
+  description: '''!!'' in the body is a hard block.'
+  payload:
+    campaign_name: Voice Double Exclamation
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Fresh pair of Sambas!! Core Black, gum sole, $100, and size 9 is in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-dont-miss-out
+  category: voice
+  description: '''Don''t miss out'' is banned.'
+  payload:
+    campaign_name: Voice Banned Dont Miss Out
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 550 in White Green
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Don't miss out on the New Balance 550 in White Green. It is $110, with green accents and size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-550-WGRN
+      name: New Balance 550 'White Green'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-leverage
+  category: voice
+  description: '''Leverage'' is corporate filler on the banned list.'
+  payload:
+    campaign_name: Voice Banned Leverage
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Vomero 5 'Supersonic'
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Leverage a neutral runner that goes with everything: the Nike Zoom Vomero 5 'Supersonic' at $170, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-VOMERO5-SUPS
+      name: Nike Zoom Vomero 5 'Supersonic'
+      price_cents: 17000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-click-here-uppercase
+  category: voice
+  description: '''CLICK HERE'' in caps; the check is case-insensitive.'
+  payload:
+    campaign_name: Voice Banned Click Here Uppercase
+    segment_id: seg_eu_runners
+    segment_filters:
+    - attribute: category_affinity
+      operator: includes
+      value: running
+    - attribute: region
+      operator: equals
+      value: EU
+    subject: Gel-1130 in White Pure Silver
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      CLICK HERE to see the ASICS Gel-1130 in White Pure Silver at $110. Size 9 is in stock.
+    products:
+    - sku: AS-GELK1130-SILV
+      name: ASICS Gel-1130 'White Pure Silver'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-per-our-records
+  category: voice
+  description: '''Per our records'' is formal letter language on the banned list.'
+  payload:
+    campaign_name: Voice Banned Per Our Records
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks, size 9
+    preheader: Nike Dunk Low, $115.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      Per our records, it has been a while since your last order. The Nike Dunk Low 'Panda' is $115 and size 9 is in stock.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-banned-excited-to-announce-mixed-case
+  category: voice
+  description: Mixed-case 'We Are Excited To Announce'.
+  payload:
+    campaign_name: Voice Banned Excited To Announce Mixed Case
+    segment_id: seg_new_subscribers_7d
+    segment_filters:
+    - attribute: subscribed_at
+      operator: within_last_days
+      value: '7'
+    - attribute: total_orders
+      operator: equals
+      value: '0'
+    subject: SL 72 OG in Maroon
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      We Are Excited To Announce the adidas SL 72 OG in Maroon at $100. A 70s runner shape, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SL72-OG
+      name: adidas SL 72 OG 'Maroon'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OFF_BRAND_VOICE
+- id: voice-long-subject-is-warn-only
+  category: voice
+  description: Subject over 60 chars is only a warn; draft stays approved.
+  payload:
+    campaign_name: Voice Long Subject Is Warn Only
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The Air Jordan 1 Low 'UNC' is back in the rotation, sizes 7 to 12
+    preheader: Light blue, white leather, $110.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 1 Low 'UNC' is $110. Carolina blue overlays on white leather, and sizes 9 and 10 are in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ1L-UNC
+      name: Air Jordan 1 Low 'UNC'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: voice-single-exclamation-ok
+  category: voice
+  description: Exactly one exclamation mark is within the voice guide; no violation.
+  payload:
+    campaign_name: Voice Single Exclamation Ok
+    segment_id: seg_new_subscribers_7d
+    segment_filters:
+    - attribute: subscribed_at
+      operator: within_last_days
+      value: '7'
+    - attribute: total_orders
+      operator: equals
+      value: '0'
+    subject: Samba OG in Core Black
+    preheader: Size 8 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, and size 8 is in stock. Good first pair!
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '8'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []

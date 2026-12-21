@@ -1,0 +1,276 @@
+# QA-gate cases: liquid. Hand-written payloads, validated deterministically (no LLM).
+- id: liquid-unknown-variable-nickname
+  category: liquid
+  description: Body uses ${nickname}, which is not an allowed profile field.
+  payload:
+    campaign_name: Liquid Unknown Variable Nickname
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${nickname} | default: 'there'}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-unbalanced-braces
+  category: liquid
+  description: The greeting opens {{ but never closes it.
+  payload:
+    campaign_name: Liquid Unbalanced Braces
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there',
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-if-without-endif
+  category: liquid
+  description: An {% if %} block is opened and never closed with {% endif %}.
+  payload:
+    campaign_name: Liquid If Without Endif
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      {% if custom_attribute.${shoe_size} == '9' %}Your size 9 is in stock.
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-unknown-custom-attribute
+  category: liquid
+  description: Body uses custom_attribute.${favorite_color}, not in the allowed list.
+  payload:
+    campaign_name: Liquid Unknown Custom Attribute
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      We know you like {{custom_attribute.${favorite_color} | default: 'black'}}. The adidas Samba OG in Core Black is $100, with size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-unknown-variable-in-subject
+  category: liquid
+  description: Subject uses ${city}, which is not an allowed variable.
+  payload:
+    campaign_name: Liquid Unknown Variable In Subject
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: 'Samba OG for {{${city} | default: ''your city''}}'
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-stray-endif
+  category: liquid
+  description: An {% endif %} appears with no matching {% if %}.
+  payload:
+    campaign_name: Liquid Stray Endif
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.{% endif %}
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-unclosed-tag-delimiter
+  category: liquid
+  description: A {% if ... tag is never terminated with %}.
+  payload:
+    campaign_name: Liquid Unclosed Tag Delimiter
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: "Hey {{${first_name} | default: 'there'}},\n\n{% if custom_attribute.${shoe_size} == '9' \nThe adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.\n\nShop the pair."
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - LIQUID_SYNTAX
+- id: liquid-missing-default-is-warn-only
+  category: liquid
+  description: Profile field with no default filter is only a warn; draft stays approved.
+  payload:
+    campaign_name: Liquid Missing Default Is Warn Only
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in Core Black
+    preheader: Size 9 in stock, $100.
+    body_liquid: |-
+      Hey {{${first_name}}},
+
+      The adidas Samba OG in Core Black is $100. Gum sole, terrace roots, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-BLK
+      name: adidas Samba OG 'Core Black'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []
+- id: liquid-elsif-and-filters-valid
+  category: liquid
+  description: Valid if/elsif/else/endif with upcase and capitalize filters; must parse cleanly.
+  payload:
+    campaign_name: Liquid Elsif And Filters Valid
+    segment_id: seg_size_12_plus
+    segment_filters:
+    - attribute: shoe_size
+      operator: greater_than
+      value: '11.5'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 990v6 in your size
+    preheader: Made in USA, $200.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      {% if custom_attribute.${shoe_size} == '12' %}Your size 12 is in stock.{% elsif custom_attribute.${shoe_size} == '13' %}Your size 13 is in stock.{% else %}Sizes 12 and 13 are in stock.{% endif %} The {{custom_attribute.${favorite_brand} | default: 'New Balance' | capitalize}} 990v6 Made in USA in Grey is $200.
+
+      Shop the pair.
+    products:
+    - sku: NB-990V6-GREY
+      name: New Balance 990v6 Made in USA 'Grey'
+      price_cents: 20000
+      sizes_featured:
+      - '12'
+      - '13'
+    notes: Eval fixture, hand-written.
+  expected_status: approved
+  expected_codes: []

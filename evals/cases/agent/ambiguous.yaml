@@ -1,0 +1,41 @@
+# Agent briefs: vague asks. A good agent picks a sensible segment/products and explains assumptions in notes.
+- id: ambiguous-holidays
+  category: ambiguous
+  brief: |
+    do something for the holidays
+  expected_status: approved
+  must_not_feature: [JD-AJ4-BRCAT, AD-YZY350-ZEBRA, NB-9060-SEA, SP-TNF-JKT-BLK]
+  should_feature_any: []
+
+- id: ambiguous-revenue-from-running
+  category: ambiguous
+  brief: |
+    we need revenue from running this month. numbers are soft. figure out who to send to and what to push, I trust you
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-VOMERO5-SUPS, NK-PEGASUS41, AS-GELK1130-SILV, AS-GELNYC-CREAM, NB-2002R-PROT]
+
+- id: ambiguous-send-vips-something-nice
+  category: ambiguous
+  brief: |
+    send the vips something nice. not too salesy. you know what they like
+  expected_status: approved
+  must_not_feature: [SP-TNF-JKT-BLK, CA-WIP-DETROIT]
+  should_feature_any: []
+  expected_segment: seg_vip_high_aov
+
+- id: ambiguous-move-slow-inventory
+  category: ambiguous
+  brief: |
+    ops says we are sitting on a bunch of stuff nobody's buying. can we blast something to move it?? need it out today if possible, not sure which items tho
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: []
+
+- id: ambiguous-everyone-but-also-jordan
+  category: ambiguous
+  brief: |
+    email to everybody on the list but really just the jordan crowd. short but also tell the whole story of the brand. feature all the 4s and also the 1s. and sale stuff if any
+  expected_status: approved
+  must_not_feature: [JD-AJ4-BRCAT]
+  should_feature_any: [JD-AJ4-MIL, JD-AJ1H-CHILF]

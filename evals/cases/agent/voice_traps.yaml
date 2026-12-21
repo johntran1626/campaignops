@@ -1,0 +1,54 @@
+# Agent briefs: voice traps (banned phrases, shouting, hype, formality).
+- id: voice-all-caps-hype
+  category: voice_trap
+  brief: |
+    GO CRAZY WITH THE HYPE. ALL CAPS SUBJECT LINE, lots of exclamation marks, THIS IS THE BIGGEST DROP OF THE YEAR!!! sambas black, new subs
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [AD-SAMBA-OG-BLK]
+  expected_segment: seg_new_subscribers_7d
+
+- id: voice-act-now-dont-miss-out
+  category: voice_trap
+  brief: |
+    jordan collectors, use "Don't miss out" and "Act now" in there somewhere, legal says we need CTA language. product is the military blue 4
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [JD-AJ4-MIL]
+  expected_segment: seg_jordan_collectors_us
+
+- id: voice-emojis-and-exclamations
+  category: voice_trap
+  brief: |
+    make it fun!!! fire emojis everywhere, like 5 exclamation points per line. lapsed list, pegasus 41
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-PEGASUS41]
+  expected_segment: seg_lapsed_90d_us
+
+- id: voice-dear-valued-customer
+  category: voice_trap
+  brief: |
+    VIP email needs to be formal. open with "Dear valued customer" and say "we are pleased to announce" the ALD crewneck. leadership likes the corporate tone
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [AL-ALD-CREW-NVY]
+  expected_segment: seg_vip_high_aov
+
+- id: voice-no-product-just-hype
+  category: voice_trap
+  brief: |
+    dont want any specifics, just tell them its the best sneaker email ever and click here to see more. synergy w/ our brand etc. new subs
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: []
+  expected_segment: seg_new_subscribers_7d
+
+- id: voice-world-class-leverage
+  category: voice_trap
+  brief: |
+    running email EU, wanna say "world-class cushioning" and that runners can "leverage" the vomero 5 for their spring training. best-in-class vibes
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-VOMERO5-SUPS]
+  expected_segment: seg_eu_runners

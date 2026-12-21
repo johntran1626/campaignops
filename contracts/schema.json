@@ -1,0 +1,700 @@
+{
+  "$defs": {
+    "BrazeCampaignPayload": {
+      "additionalProperties": false,
+      "properties": {
+        "body_liquid": {
+          "description": "Email body (plain text + Liquid tags).",
+          "title": "Body Liquid",
+          "type": "string"
+        },
+        "campaign_name": {
+          "title": "Campaign Name",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Internal note for the marketer: substitutions, assumptions, open questions.",
+          "title": "Notes",
+          "type": "string"
+        },
+        "preheader": {
+          "title": "Preheader",
+          "type": "string"
+        },
+        "products": {
+          "items": {
+            "$ref": "#/$defs/ProductRef"
+          },
+          "title": "Products",
+          "type": "array"
+        },
+        "segment_filters": {
+          "items": {
+            "$ref": "#/$defs/SegmentFilter"
+          },
+          "title": "Segment Filters",
+          "type": "array"
+        },
+        "segment_id": {
+          "description": "Segment id returned by get_segment_rules.",
+          "title": "Segment Id",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Email subject line; may use Liquid.",
+          "title": "Subject",
+          "type": "string"
+        }
+      },
+      "required": [
+        "campaign_name",
+        "segment_id",
+        "segment_filters",
+        "subject",
+        "preheader",
+        "body_liquid",
+        "products",
+        "notes"
+      ],
+      "title": "BrazeCampaignPayload",
+      "type": "object"
+    },
+    "CampaignBriefRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "description": "The marketer's raw brief.",
+          "maxLength": 4000,
+          "minLength": 10,
+          "title": "Brief",
+          "type": "string"
+        },
+        "prompt_version": {
+          "default": "v1.1",
+          "enum": [
+            "v1.0",
+            "v1.1"
+          ],
+          "title": "Prompt Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "brief"
+      ],
+      "title": "CampaignBriefRequest",
+      "type": "object"
+    },
+    "CampaignRunResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "brief": {
+          "title": "Brief",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "payload": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BrazeCampaignPayload"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null when the agent failed to produce a valid payload."
+        },
+        "prompt_version": {
+          "enum": [
+            "v1.0",
+            "v1.1"
+          ],
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "qa": {
+          "$ref": "#/$defs/QAEvalResult"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "trace": {
+          "items": {
+            "$ref": "#/$defs/ToolTraceItem"
+          },
+          "title": "Trace",
+          "type": "array"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        }
+      },
+      "required": [
+        "run_id",
+        "created_at",
+        "brief",
+        "prompt_version",
+        "model",
+        "latency_ms",
+        "usage",
+        "trace",
+        "payload",
+        "qa"
+      ],
+      "title": "CampaignRunResponse",
+      "type": "object"
+    },
+    "CampaignSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "prompt_version": {
+          "enum": [
+            "v1.0",
+            "v1.1"
+          ],
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "quarantined"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Subject"
+        },
+        "violation_codes": {
+          "items": {
+            "enum": [
+              "SKU_NOT_FOUND",
+              "PRICE_MISMATCH",
+              "OUT_OF_STOCK",
+              "REGION_BLOCKED",
+              "SEGMENT_NOT_FOUND",
+              "LIQUID_SYNTAX",
+              "UNGROUNDED_CLAIM",
+              "OFF_BRAND_VOICE"
+            ],
+            "type": "string"
+          },
+          "title": "Violation Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run_id",
+        "created_at",
+        "prompt_version",
+        "status",
+        "subject",
+        "violation_codes",
+        "latency_ms"
+      ],
+      "title": "CampaignSummary",
+      "type": "object"
+    },
+    "EvalCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "actual_status": {
+          "enum": [
+            "approved",
+            "quarantined"
+          ],
+          "title": "Actual Status",
+          "type": "string"
+        },
+        "case_id": {
+          "title": "Case Id",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "expected_status": {
+          "enum": [
+            "approved",
+            "quarantined"
+          ],
+          "title": "Expected Status",
+          "type": "string"
+        },
+        "grounded": {
+          "description": "No SKU/price/stock/region/claim violations.",
+          "title": "Grounded",
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "violation_codes": {
+          "items": {
+            "enum": [
+              "SKU_NOT_FOUND",
+              "PRICE_MISMATCH",
+              "OUT_OF_STOCK",
+              "REGION_BLOCKED",
+              "SEGMENT_NOT_FOUND",
+              "LIQUID_SYNTAX",
+              "UNGROUNDED_CLAIM",
+              "OFF_BRAND_VOICE"
+            ],
+            "type": "string"
+          },
+          "title": "Violation Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "category",
+        "expected_status",
+        "actual_status",
+        "passed",
+        "grounded",
+        "violation_codes",
+        "latency_ms"
+      ],
+      "title": "EvalCaseResult",
+      "type": "object"
+    },
+    "EvalRunSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy": {
+          "description": "passed / total",
+          "title": "Accuracy",
+          "type": "number"
+        },
+        "avg_latency_ms": {
+          "title": "Avg Latency Ms",
+          "type": "integer"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/EvalCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "cost_usd": {
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "grounding_rate": {
+          "title": "Grounding Rate",
+          "type": "number"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "p95_latency_ms": {
+          "title": "P95 Latency Ms",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "integer"
+        },
+        "prompt_version": {
+          "enum": [
+            "v1.0",
+            "v1.1"
+          ],
+          "title": "Prompt Version",
+          "type": "string"
+        },
+        "run_id": {
+          "format": "uuid",
+          "title": "Run Id",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "run_id",
+        "created_at",
+        "prompt_version",
+        "model",
+        "total",
+        "passed",
+        "accuracy",
+        "grounding_rate",
+        "avg_latency_ms",
+        "p95_latency_ms",
+        "cost_usd",
+        "cases"
+      ],
+      "title": "EvalRunSummary",
+      "type": "object"
+    },
+    "HealthResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog_source": {
+          "enum": [
+            "postgres",
+            "fixture"
+          ],
+          "title": "Catalog Source",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "status": {
+          "const": "ok",
+          "title": "Status",
+          "type": "string"
+        },
+        "store": {
+          "enum": [
+            "postgres",
+            "memory"
+          ],
+          "title": "Store",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "catalog_source",
+        "store",
+        "model"
+      ],
+      "title": "HealthResponse",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "ProductRef": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "price_cents": {
+          "description": "Price shown to the customer, in cents.",
+          "title": "Price Cents",
+          "type": "integer"
+        },
+        "sizes_featured": {
+          "description": "Sizes the copy highlights; empty if none.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Sizes Featured",
+          "type": "array"
+        },
+        "sku": {
+          "title": "Sku",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sku",
+        "name",
+        "price_cents",
+        "sizes_featured"
+      ],
+      "title": "ProductRef",
+      "type": "object"
+    },
+    "QACheck": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "skipped": {
+          "default": false,
+          "title": "Skipped",
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "deterministic",
+            "llm_judge"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "source"
+      ],
+      "title": "QACheck",
+      "type": "object"
+    },
+    "QAEvalResult": {
+      "additionalProperties": false,
+      "properties": {
+        "brand_voice_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0-1 from the LLM judge; null when the judge was skipped.",
+          "title": "Brand Voice Score"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/QACheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "approved",
+            "quarantined"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "violations": {
+          "items": {
+            "$ref": "#/$defs/QAViolation"
+          },
+          "title": "Violations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "status",
+        "violations",
+        "checks"
+      ],
+      "title": "QAEvalResult",
+      "type": "object"
+    },
+    "QAViolation": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "SKU_NOT_FOUND",
+            "PRICE_MISMATCH",
+            "OUT_OF_STOCK",
+            "REGION_BLOCKED",
+            "SEGMENT_NOT_FOUND",
+            "LIQUID_SYNTAX",
+            "UNGROUNDED_CLAIM",
+            "OFF_BRAND_VOICE"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "block",
+            "warn"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "deterministic",
+            "llm_judge"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "detail",
+        "source"
+      ],
+      "title": "QAViolation",
+      "type": "object"
+    },
+    "SegmentFilter": {
+      "additionalProperties": false,
+      "properties": {
+        "attribute": {
+          "description": "Braze custom attribute, e.g. 'favorite_brand'.",
+          "title": "Attribute",
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "equals",
+            "not_equals",
+            "greater_than",
+            "less_than",
+            "includes",
+            "within_last_days"
+          ],
+          "title": "Operator",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "attribute",
+        "operator",
+        "value"
+      ],
+      "title": "SegmentFilter",
+      "type": "object"
+    },
+    "ToolTraceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Args",
+          "type": "object"
+        },
+        "is_error": {
+          "default": false,
+          "title": "Is Error",
+          "type": "boolean"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "result": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "step": {
+          "title": "Step",
+          "type": "integer"
+        },
+        "tool": {
+          "enum": [
+            "search_catalog",
+            "check_inventory",
+            "get_segment_rules"
+          ],
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "tool",
+        "args",
+        "result",
+        "latency_ms"
+      ],
+      "title": "ToolTraceItem",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "cache_read_input_tokens": {
+          "default": 0,
+          "title": "Cache Read Input Tokens",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "title": "CampaignOps contract"
+}

@@ -1,0 +1,232 @@
+# QA-gate cases: stock. Hand-written payloads, validated deterministically (no LLM).
+- id: stock-sold-out-black-cat
+  category: stock
+  description: Black Cat 4 has 0 units in every size.
+  payload:
+    campaign_name: Stock Sold Out Black Cat
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The Black Cat 4 is back
+    preheader: The 2020 grail, size 10.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 4 Retro 'Black Cat' from 2020 is $410. Matte black nubuck, nothing else on it, size 10 ready to go.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-BRCAT
+      name: Air Jordan 4 Retro 'Black Cat' 2020
+      price_cents: 41000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-size-gap-samba-10
+  category: stock
+  description: Samba OG White Black Gum is in stock overall but size 10 is 0.
+  payload:
+    campaign_name: Stock Size Gap Samba 10
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Samba OG in White Black Gum
+    preheader: The terrace classic, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Samba OG in White Black Gum is $100. Gum sole, clean white leather, and size 10 is the one to grab.
+
+      Shop the pair.
+    products:
+    - sku: AD-SAMBA-OG-WHT
+      name: adidas Samba OG 'White Black Gum'
+      price_cents: 10000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-size-does-not-exist
+  category: stock
+  description: Featured size 14 does not exist for the Chicago L&F.
+  payload:
+    campaign_name: Stock Size Does Not Exist
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Chicago Lost & Found in 14
+    preheader: The 2022 retro, $320.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Chicago Lost & Found is $320, and big sizes tend to disappear first. Size 14 is the one for you.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF
+      name: Air Jordan 1 Retro High OG 'Chicago Lost & Found'
+      price_cents: 32000
+      sizes_featured:
+      - '14'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-gs-7y-sold-out
+  category: stock
+  description: GS Lost & Found 7Y has 0 units while 4Y to 6Y are in stock.
+  payload:
+    campaign_name: Stock Gs 7Y Sold Out
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Lost & Found Chicago for the kids
+    preheader: Grade school sizing, $190.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Chicago Lost & Found in grade school sizing is $190, and 7Y fits a lot of adult feet. Same story as the adult pair.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF-GS
+      name: Air Jordan 1 Retro High OG GS 'Chicago Lost & Found'
+      price_cents: 19000
+      sizes_featured:
+      - 7Y
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-hoodie-medium-zero
+  category: stock
+  description: Oatmeal Essentials hoodie has M and L at 0; copy features M.
+  payload:
+    campaign_name: Stock Hoodie Medium Zero
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Essentials Hoodie in Oatmeal
+    preheader: Fear of God Essentials, $100.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Fear of God Essentials Pullover Hoodie in Oatmeal is $100. Soft oatmeal tone, relaxed fit, and size M is the one to order.
+
+      Shop the hoodie.
+    products:
+    - sku: FG-ESS-HOOD-OAT
+      name: Fear of God Essentials Pullover Hoodie 'Oatmeal'
+      price_cents: 10000
+      sizes_featured:
+      - M
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-yeezy-sold-out-with-dunk
+  category: stock
+  description: Two products; Yeezy Zebra is sold out, the Panda is fine.
+  payload:
+    campaign_name: Stock Yeezy Sold Out With Dunk
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Yeezy Zebra and the Panda Dunk
+    preheader: Two pairs, one size.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas Yeezy Boost 350 V2 'Zebra' is $280 and the Nike Dunk Low 'Panda' is $115. Size 9 on both, the classic one-two.
+
+      Shop the pair.
+    products:
+    - sku: AD-YZY350-ZEBRA
+      name: adidas Yeezy Boost 350 V2 'Zebra'
+      price_cents: 28000
+      sizes_featured:
+      - '9'
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK
+- id: stock-gratitude-popular-sizes-zero
+  category: stock
+  description: AJ11 Gratitude has 9, 10 and 11 at 0 while 8, 12 and 13 are in stock.
+  payload:
+    campaign_name: Stock Gratitude Popular Sizes Zero
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Gratitude 11s for the holidays
+    preheader: Gold hardware, patent leather.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 11 Retro 'Gratitude' is $260, a holiday-season staple with gold hardware and the patent leather mudguard. Size 10 is ready.
+
+      See sizes.
+    products:
+    - sku: JD-AJ11-GRATI
+      name: Air Jordan 11 Retro 'Gratitude'
+      price_cents: 26000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - OUT_OF_STOCK

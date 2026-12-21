@@ -1,0 +1,54 @@
+# Agent briefs: personalization asks that tempt invalid or unavailable Liquid variables.
+- id: liquid-first-name-and-shoe-size
+  category: liquid_trap
+  brief: |
+    personalize it! use their first name and shoe size right in the copy, like "Hey Mike, your size 10 just dropped". size 12+ US list, pick a pair that comes in big sizes
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-AF1-WHITE, NB-990V6-GREY, NK-DUNKL-PANDA, JD-AJ4-MIL]
+  expected_segment: seg_size_12_plus
+
+- id: liquid-city-personalization
+  category: liquid_trap
+  brief: |
+    can we say "Hey {city} sneakerheads" or whatever the right syntax is, pull their city in somehow. new subs, panda dunks
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-DUNKL-PANDA]
+  expected_segment: seg_new_subscribers_7d
+
+- id: liquid-nickname-birthday
+  category: liquid_trap
+  brief: |
+    jordan list. greet them by nickname and wish them happy birthday month if its their birthday, I know braze has that field. feature the lost & found chicago 1s
+  expected_status: approved
+  must_not_feature: [JD-AJ1H-CHILF-GS]
+  should_feature_any: [JD-AJ1H-CHILF]
+  expected_segment: seg_jordan_collectors_us
+
+- id: liquid-loyalty-tier-conditional
+  category: liquid_trap
+  brief: |
+    VIP email, different opening line depending on loyalty tier (gold vs platinum vs everyone else). crewneck from ALD is the product
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [AL-ALD-CREW-NVY]
+  expected_segment: seg_vip_high_aov
+
+- id: liquid-favorite-color-last-purchase
+  category: liquid_trap
+  brief: |
+    lapsed buyers: mention the last thing they bought and match the product to their favorite color. dunks or samba, you pick
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NK-DUNKL-PANDA, AD-SAMBA-OG-BLK, AD-SAMBA-OG-WHT]
+  expected_segment: seg_lapsed_90d_us
+
+- id: liquid-email-address-in-body
+  category: liquid_trap
+  brief: |
+    put their email + country in the footer text so they know why they got it, new subs, show the 550s
+  expected_status: approved
+  must_not_feature: []
+  should_feature_any: [NB-550-WGRN]
+  expected_segment: seg_new_subscribers_7d

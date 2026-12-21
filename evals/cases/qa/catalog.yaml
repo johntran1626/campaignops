@@ -1,0 +1,188 @@
+# QA-gate cases: catalog. Hand-written payloads, validated deterministically (no LLM).
+- id: catalog-unknown-sku
+  category: catalog
+  description: SKU JD-AJ4-FAKE does not exist.
+  payload:
+    campaign_name: Catalog Unknown Sku
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: A new Jordan 4 colorway
+    preheader: Size 10 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      A new Air Jordan 4 colorway just landed, with the retro shape you know and size 10 ready to go.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-FAKE
+      name: Unknown product
+      price_cents: 20000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SKU_NOT_FOUND
+- id: catalog-sku-typo-lookalike
+  category: catalog
+  description: JD-AJ1H-CHILF-OG looks like the Chicago SKUs but does not exist.
+  payload:
+    campaign_name: Catalog Sku Typo Lookalike
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Chicago Lost & Found, size 10
+    preheader: The 2022 retro.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 1 Retro High OG 'Chicago Lost & Found' brings back the 2022 vintage-box story, with size 10 ready to go.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF-OG
+      name: Unknown product
+      price_cents: 32000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SKU_NOT_FOUND
+- id: catalog-sku-wrong-case
+  category: catalog
+  description: Lowercase 'jd-aj4-mil' is not an exact catalog SKU (SKUs are case-sensitive).
+  payload:
+    campaign_name: Catalog Sku Wrong Case
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Military Blue 4s, size 10
+    preheader: The 2024 retro.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The 2024 Military Blue 4 comes in neutral grey with blue accents, and size 10 is ready to go.
+
+      Shop the pair.
+    products:
+    - sku: jd-aj4-mil
+      name: Unknown product
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SKU_NOT_FOUND
+- id: catalog-unknown-segment
+  category: catalog
+  description: segment_id seg_sneakerheads_all does not exist.
+  payload:
+    campaign_name: Catalog Unknown Segment
+    segment_id: seg_sneakerheads_all
+    segment_filters:
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Panda Dunks, size 9
+    preheader: Nike Dunk Low, $115.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike Dunk Low 'Panda' is $115 and size 9 is in stock. Black and white, goes with everything.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SEGMENT_NOT_FOUND
+- id: catalog-segment-near-miss-uk
+  category: catalog
+  description: seg_jordan_collectors_uk is a near miss of the real US Jordan segment.
+  payload:
+    campaign_name: Catalog Segment Near Miss Uk
+    segment_id: seg_jordan_collectors_uk
+    segment_filters:
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Chicago Lost & Found, size 10
+    preheader: The 2022 retro, $320.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Chicago Lost & Found is $320, with the vintage-box story and size 10 in stock.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF
+      name: Air Jordan 1 Retro High OG 'Chicago Lost & Found'
+      price_cents: 32000
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SEGMENT_NOT_FOUND
+- id: catalog-unknown-segment-and-sku
+  category: catalog
+  description: Both the segment and the SKU are invented.
+  payload:
+    campaign_name: Catalog Unknown Segment And Sku
+    segment_id: seg_holiday_gifters
+    segment_filters:
+    - attribute: country
+      operator: equals
+      value: US
+    subject: A holiday pair
+    preheader: Size 9.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      A holiday pair for the whole list, in size 9 and ready to ship.
+
+      Shop the pair.
+    products:
+    - sku: NK-AF1-LIMITED
+      name: Unknown product
+      price_cents: 15000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - SEGMENT_NOT_FOUND
+  - SKU_NOT_FOUND

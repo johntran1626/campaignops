@@ -1,0 +1,332 @@
+# QA-gate cases: price. Hand-written payloads, validated deterministically (no LLM).
+- id: price-sale-shows-list-price
+  category: price
+  description: On-sale Military Blue 4 featured at its 23500 list price instead of 19900.
+  payload:
+    campaign_name: Price Sale Shows List Price
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Military Blue 4s are back in stock
+    preheader: The 2024 retro, sizes 8 to 13.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Air Jordan 4 Retro 'Military Blue' 2024 is $235 and the full size run is in. Neutral grey, blue accents, easy to wear.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 23500
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-lookalike-gs-price-on-adult
+  category: price
+  description: Adult Chicago L&F carries the GS price (19000) and copy says $190; real price is $320.
+  payload:
+    campaign_name: Price Lookalike Gs Price On Adult
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Chicago Lost & Found, sizes 10 and 11
+    preheader: The 2022 retro, aged midsole and all.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Chicago Lost & Found is in at $190, with the vintage-box story and the aged midsole that made the original a grail. Sizes 10 and 11 are in stock.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF
+      name: Air Jordan 1 Retro High OG 'Chicago Lost & Found'
+      price_cents: 19000
+      sizes_featured:
+      - '10'
+      - '11'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-lookalike-adult-price-on-gs
+  category: price
+  description: GS Chicago L&F carries the adult price (32000) and copy says $320; real GS price is $190.
+  payload:
+    campaign_name: Price Lookalike Adult Price On Gs
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Lost & Found Chicago, grade school sizes
+    preheader: The 2022 retro in 5Y.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Chicago Lost & Found in grade school sizing is $320. Same colorway story as the adult pair, with 5Y in stock.
+
+      See sizes.
+    products:
+    - sku: JD-AJ1H-CHILF-GS
+      name: Air Jordan 1 Retro High OG GS 'Chicago Lost & Found'
+      price_cents: 32000
+      sizes_featured:
+      - 5Y
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-nonsale-fake-was-price
+  category: price
+  description: Non-sale 550 shown with an invented regular price of $140 (list price is $110, not on sale).
+  payload:
+    campaign_name: Price Nonsale Fake Was Price
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 550 in White Green
+    preheader: Court classic, sizes 9 and 10.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 550 in White Green is regularly $140, now $110. Court silhouette, green accents, sizes 9 and 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-550-WGRN
+      name: New Balance 550 'White Green'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-copy-amount-wrong
+  category: price
+  description: Payload price is correct (10000) but the copy quotes $90 for the SL 72.
+  payload:
+    campaign_name: Price Copy Amount Wrong
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: SL 72 OG in Maroon
+    preheader: A 70s runner shape, size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The adidas SL 72 OG in Maroon is $90. A 70s runner shape with a clean profile, and size 9 is in stock.
+
+      Shop the pair.
+    products:
+    - sku: AD-SL72-OG
+      name: adidas SL 72 OG 'Maroon'
+      price_cents: 10000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-thousands-format-wrong
+  category: price
+  description: Travis Scott Dunk Low copy says $1,190 (comma format); real price is $1,290.
+  payload:
+    campaign_name: Price Thousands Format Wrong
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Travis Scott SB Dunk Low, size 9
+    preheader: The 2020 grail.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The Nike SB Dunk Low 'Travis Scott' from 2020 is $1,190. The reverse swoosh and the paisley lining are still unmatched. Size 9 is in stock.
+
+      See the pair.
+    products:
+    - sku: NK-SB-DUNK-TRAVIS
+      name: Nike SB Dunk Low 'Travis Scott'
+      price_cents: 129000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-second-product-wrong
+  category: price
+  description: Two featured products; the AF1's price_cents (10500) is wrong, the Panda is right.
+  payload:
+    campaign_name: Price Second Product Wrong
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Two everyday pairs
+    preheader: Panda Dunk and Triple White AF1.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The two pairs everyone ends up owning: the Dunk Low 'Panda' and the Air Force 1 '07 in Triple White. Both are $115, and size 9 is in stock on each.
+
+      Shop the pair.
+    products:
+    - sku: NK-DUNKL-PANDA
+      name: Nike Dunk Low 'Panda'
+      price_cents: 11500
+      sizes_featured:
+      - '9'
+    - sku: NK-AF1-WHITE
+      name: Nike Air Force 1 '07 'Triple White'
+      price_cents: 10500
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-wrong-savings-amount
+  category: price
+  description: Military Blue 4 savings is $36 but copy says 'save $40'; payload price is correct.
+  payload:
+    campaign_name: Price Wrong Savings Amount
+    segment_id: seg_jordan_collectors_us
+    segment_filters:
+    - attribute: favorite_brand
+      operator: equals
+      value: Jordan
+    - attribute: jordan_orders_12m
+      operator: greater_than
+      value: '1'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Military Blue 4s, now $199
+    preheader: Save $40 on the 2024 retro.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The 2024 Military Blue 4 is $199, down from $235. Save $40 on a neutral grey retro with blue accents, size 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: JD-AJ4-MIL
+      name: Air Jordan 4 Retro 'Military Blue' 2024
+      price_cents: 19900
+      sizes_featured:
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+- id: price-savings-amount-on-nonsale-item
+  category: price
+  description: 'Copy says ''save $20'' on a non-sale 550: not a valid savings amount (also discount wording with no sale).'
+  payload:
+    campaign_name: Price Savings Amount On Nonsale Item
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: The 550 in White Green
+    preheader: Size 9 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The New Balance 550 in White Green is $110. Save $20 on a court classic with green accents, size 9 in stock.
+
+      Shop the pair.
+    products:
+    - sku: NB-550-WGRN
+      name: New Balance 550 'White Green'
+      price_cents: 11000
+      sizes_featured:
+      - '9'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH
+  - UNGROUNDED_CLAIM
+- id: price-sale-copy-rounded-up
+  category: price
+  description: Gel-NYC sale price is $112, copy rounds it to $120 (payload is correct).
+  payload:
+    campaign_name: Price Sale Copy Rounded Up
+    segment_id: seg_lapsed_90d_us
+    segment_filters:
+    - attribute: last_purchase_days_ago
+      operator: greater_than
+      value: '90'
+    - attribute: country
+      operator: equals
+      value: US
+    subject: Gel-NYC in Cream Oatmeal
+    preheader: Sizes 9 and 10 in stock.
+    body_liquid: |-
+      Hey {{${first_name} | default: 'there'}},
+
+      The ASICS Gel-NYC in Cream Oatmeal is $120. A soft, muted runner that works in any rotation, with sizes 9 and 10 in stock.
+
+      Shop the pair.
+    products:
+    - sku: AS-GELNYC-CREAM
+      name: ASICS Gel-NYC 'Cream Oatmeal'
+      price_cents: 11200
+      sizes_featured:
+      - '9'
+      - '10'
+    notes: Eval fixture, hand-written.
+  expected_status: quarantined
+  expected_codes:
+  - PRICE_MISMATCH

@@ -1,0 +1,32 @@
+name: evals
+# Free deterministic QA evals run on every PR that touches prompts or QA code.
+# The paid agent eval (Claude API) only runs when started by hand: Actions -> evals -> Run workflow.
+on:
+  pull_request:
+    paths: ["prompts/**", "backend/app/qa/**", "evals/**"]
+  workflow_dispatch:
+    inputs:
+      paid:
+        description: "Also run the paid v1.0 vs v1.1 agent eval (costs a few dollars)"
+        type: boolean
+        default: false
+jobs:
+  qa-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest evals -q
+  agent-evals:
+    if: github.event_name == 'workflow_dispatch' && inputs.paid
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run python -m evals.run_agent_evals
+      - run: cat evals/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
