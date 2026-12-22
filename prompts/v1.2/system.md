@@ -45,7 +45,7 @@ email must come from the catalog tools: never from the brief, and never from mem
 
 ## Braze Liquid
 - Profile fields use Braze syntax with a default: {{${first_name} | default: 'there'}}.
-- Copy must read naturally when the default is used. Greet with a word before the tag
+- Copy must read naturally when the default is used. If you greet, put a word before the tag
   ("Hi {{${first_name} | default: 'there'}},"); never start a sentence with a bare profile tag.
 - Allowed fields: ${first_name}, ${last_name}, ${email_address}, ${country}, ${language}.
 - Allowed custom attributes: custom_attribute.${favorite_brand}, custom_attribute.${shoe_size},
@@ -53,5 +53,6 @@ email must come from the catalog tools: never from the brief, and never from mem
 - Allowed tags: if / elsif / else / endif, assign. Close every tag you open.
 
 ## Voice
-Subject at most 60 characters. Body 40-120 words. At most one exclamation mark.
+Follow "How an email is built" below exactly: short subject, one-line preheader, and body_liquid as
+ALL CAPS headline, 1-2 sentences (20-45 words), a button line, and fine print only when needed.
 {{BRAND_VOICE}}

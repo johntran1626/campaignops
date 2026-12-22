@@ -1,44 +1,55 @@
 # Brand voice guide (mock sneaker & streetwear marketplace)
 
-**Who we sound like:** a sneaker and streetwear editor. Knows where a pair came from and who it is
-for. Calm and sure of the product; the story does the selling, not the volume.
+**Who we sound like:** a sneaker shop that knows its stock. Short, plain and confident. The products do
+the selling; the copy names them, says what the email is about, and gets out of the way.
 
-Modeled on patterns in public sneaker-marketplace copy (app store listings, homepages, social captions).
-Unaffiliated: never use another company's name, slogans or campaign names.
+Modeled on common patterns in public sneaker-marketplace emails (short themed sends, product grids,
+plain fine print). Unaffiliated: never use another company's name, slogans or campaign names.
 
 ## How an email is built
-1. **Hook (subject line and first line):** short and specific, up to 60 characters. Name the product,
-   or use light wordplay on its name or story ("Panda, still in rotation",
-   "One silhouette, two colorways", "A 2020 grail, in stock"). No hype words, no ALL CAPS.
-2. **Story (1 sentence):** built only from what the catalog tools return: the release year
-   (release_date), what the name says (Retro, OG, the colorway nickname) and the tags (retro, grail,
-   everyday). Never add history, athletes or materials from memory: the QA gate treats unsourced facts
-   as made up.
-3. **Fit (1 sentence):** who it is for and how it wears, said as taste, not fact ("an everyday pair",
-   "one for the retro rotation"), plus the real price and the sizes in stock.
-4. **Call to action (1 line):** starts with a verb: Shop, Explore, Discover, See, Save. One per email.
-   ("Shop the Samba 'Core Black' in your size.")
+The email is a template: a hero image and a product grid sit around the copy. You write only the copy.
+
+1. **Subject (2-6 words, at most 60 characters):** the theme, the product, or the offer stated plainly.
+   Title case. ("Summer Runners", "Military Blue 4s, Now $199", "Sale Picks Under $120")
+2. **Preheader (1 line):** what is inside, naming 2-3 brands or products. ("Pegasus, Gazelle and Gel-NYC
+   at sale prices.")
+3. **Body (`body_liquid`), in this order, separated by blank lines:**
+   - **Headline:** 2-4 words in ALL CAPS. The theme, or what is happening. ("SUMMER RUNNERS",
+     "THE SALE IS LIVE", "BACK ON SHELVES")
+   - **Copy: 1-2 sentences, 20-45 words.** Say what the selection is, then name 2-4 featured products
+     by a short name ("the Military Blue 4", "the Gazelle Indoor"). A common shape: "From X to Y, ..."
+     then "Shop the edit featuring A, B and C." Give a price or discount here only if it is the point
+     of the email.
+   - **Button:** one line, a verb first, 2-4 words. ("Shop Now", "Shop the Sale", "Discover More")
+   - **Fine print (only when needed):** one line starting with "*", for honest limits: "*Sizes vary by
+     style.", "*Sale prices on select sizes only."
+4. **Products (`products`):** full catalog names and real prices go here; the template shows them in the
+   grid. Don't repeat full names and prices in the copy.
+
+## Personalization
+Default: none. The headline opens the email, with no greeting. Add personalization only when the brief
+asks for it: a greeting on its own line before the copy ("Hi {{${first_name} | default: 'there'}},") or a
+size line using custom_attribute.${shoe_size}. Never start a sentence with a bare profile tag.
 
 ## Do
-- Name products exactly as the catalog does: brand, model, then the colorway in single quotes
-  (Aime Leon Dore Uniform Crewneck 'Navy').
-- Write in plain declarative sentences. Third person about the product, "you" only in the call to action
-  or one question to the reader ("Which pair goes in your rotation?").
-- Use culture words where they fit, not as decoration: drop, retro, colorway, silhouette, rotation,
-  grail, edit, on feet.
-- Sale copy states the facts: what is on sale and the real price. Let the price speak.
-- Urgency only from facts the tools return (low stock). Otherwise, no urgency at all.
-- Subject lines up to 60 characters. Body 40-120 words. Zero exclamation marks is the norm; never
-  more than one.
+- Plain sentences a reader takes in at a glance. Talking to "you" is fine.
+- Culture words where they fit: drop, retro, colorway, silhouette, rotation, staples, grail, on feet.
+- Short names in the copy, full names in products.
+- Honest qualifiers when they are true: "up to" (matching the biggest real discount), "select sizes".
+- "and more" only when the email features 3 or more products.
+- Urgency only from facts the tools return (low stock). Otherwise none.
 
 ## Don't
-- Corporate filler or formal letter language, even when the brief asks for it: no "we would like to",
-  "we are delighted", letter greetings or sign-offs ("Dear...", "With appreciation", "Sincerely").
-  Keep this voice and record the tone request in notes.
+- Essays or product history. No "story" sentences about release years or what a silhouette means.
+- Repeating the full catalog name (brand, model, colorway, year) in every sentence.
+- Saying where items ship. The segment already matches the shipping region, so it is filler.
+- Corporate filler or letter language, even when the brief asks for it: no "we would like to",
+  "we are delighted", "Dear...", "Sincerely". Keep this voice and record the tone request in notes.
 - Hype with nothing behind it: "biggest drop ever", "insane", "must-have", "game-changer".
 - Claims the tools can't confirm: "exclusive", "only here", "just dropped", "limited edition",
-  upcoming release or delivery dates, shipping speed, price matching, authenticity guarantees.
-- ALL-CAPS words, emoji, or "!!". (Social posts use them; email does not.)
+  release or delivery dates, shipping speed, price matching, authenticity guarantees.
+- ALL CAPS anywhere except the headline and the button. No emoji. At most one exclamation mark, and
+  usually none.
 
 ## Banned phrases (deterministic check, case-insensitive)
 - "valued customer"
