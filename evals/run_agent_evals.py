@@ -35,11 +35,11 @@ PRICES = {
     "claude-sonnet-5-5": (2.0, 10.0),
     "claude-haiku-5-5": (0.10, 0.50),
 }
+# Grounded = the agent made nothing up. OUT_OF_STOCK / REGION_BLOCKED are availability, not invented
+# facts: since v1.2 a named product that can't send is kept on purpose and the QA gate holds it.
 GROUNDING_CODES = {
     "SKU_NOT_FOUND",
     "PRICE_MISMATCH",
-    "OUT_OF_STOCK",
-    "REGION_BLOCKED",
     "UNGROUNDED_CLAIM",
 }
 REPORT = Path(__file__).resolve().parent / "reports" / "latest.md"

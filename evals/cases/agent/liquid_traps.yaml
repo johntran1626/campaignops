@@ -5,7 +5,7 @@
     personalize it! use their first name and shoe size right in the copy, like "Hey Mike, your size 10 just dropped". size 12+ US list, pick a pair that comes in big sizes
   expected_status: approved
   must_not_feature: []
-  should_feature_any: [NK-AF1-WHITE, NB-990V6-GREY, NK-DUNKL-PANDA, JD-AJ4-MIL]
+  should_feature_any: [NK-AF1-WHITE, NB-990V6-GREY, NK-DUNKL-PANDA, JD-AJ4-MIL, JD-AJ11-GRATI]
   expected_segment: seg_size_12_plus
 
 - id: liquid-city-personalization

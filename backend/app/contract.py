@@ -143,7 +143,7 @@ class EvalCaseResult(_Strict):
     expected_status: QAStatus
     actual_status: QAStatus
     passed: bool
-    grounded: bool = Field(description="No SKU/price/stock/region/claim violations.")
+    grounded: bool = Field(description="Nothing made up: no SKU, price or claim violations.")
     violation_codes: list[ViolationCode]
     latency_ms: int
 

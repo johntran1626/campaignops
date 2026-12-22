@@ -275,7 +275,7 @@
           "type": "string"
         },
         "grounded": {
-          "description": "No SKU/price/stock/region/claim violations.",
+          "description": "Nothing made up: no SKU, price or claim violations.",
           "title": "Grounded",
           "type": "boolean"
         },

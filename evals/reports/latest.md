@@ -2,4 +2,4 @@
 
 | Version | Model | Accuracy | Grounding | Avg latency | p95 latency | Cost |
 |---|---|---|---|---|---|---|
-| v1.1 | claude-opus-5-5 | 43/43 (100%) | 100% | 19.5s | 27.3s | $2.51 |
+| v1.2 | claude-opus-5-5 | 42/43 (98%) | 79% | 17.4s | 22.2s | $2.36 |

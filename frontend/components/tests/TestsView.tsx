@@ -54,7 +54,7 @@ function Results({ run }: { run: EvalRunSummary }) {
   const allPassed = run.passed === run.total;
 
   const meta = [
-    `Grounded in catalog facts: ${formatPercent(run.grounding_rate)}`,
+    `No made-up facts: ${formatPercent(run.grounding_rate)}`,
     `Avg ${formatSeconds(run.avg_latency_ms)}, slowest 5% ${formatSeconds(run.p95_latency_ms)}`,
     `Full run cost $${run.cost_usd.toFixed(2)}`,
     run.model,

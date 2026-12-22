@@ -204,7 +204,7 @@ export interface EvalCaseResult {
   category: string;
   expected_status: "approved" | "quarantined";
   /**
-   * No SKU/price/stock/region/claim violations.
+   * Nothing made up: no SKU, price or claim violations.
    */
   grounded: boolean;
   latency_ms: number;
