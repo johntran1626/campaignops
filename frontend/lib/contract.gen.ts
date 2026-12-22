@@ -34,7 +34,7 @@ export interface BrazeCampaignPayload {
   body_liquid: string;
   campaign_name: string;
   /**
-   * Internal note for the marketer: substitutions, assumptions, open questions.
+   * Internal note for the marketer as bullet lines starting with '- ', no first person: substitutions, assumptions, open questions.
    */
   notes: string;
   preheader: string;

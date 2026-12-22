@@ -63,7 +63,10 @@ class BrazeCampaignPayload(_Strict):
     body_liquid: str = Field(description="Email body (plain text + Liquid tags).")
     products: list[ProductRef]
     notes: str = Field(
-        description="Internal note for the marketer: substitutions, assumptions, open questions."
+        description=(
+            "Internal note for the marketer as bullet lines starting with '- ', no first person: "
+            "substitutions, assumptions, open questions."
+        )
     )
 
 

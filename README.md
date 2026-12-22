@@ -5,7 +5,28 @@ write them. It writes a **Braze-ready email campaign** using only catalog data i
 runs a **pre-send QA gate** before anything can go out. Drafts that fail are quarantined with the exact
 reasons. Every run is logged, so prompt versions can be compared on the same eval suite.
 
+**Live demo:** https://campaignops-blond.vercel.app
+
 > Unaffiliated demo. The sneaker/streetwear catalog, prices and stock are invented.
+
+**Held back.** The brief asks for "almost gone" and free shipping on a sneaker that is sold out. The agent
+leaves out the claims the catalog can't back up, still features the product the marketer named, and the
+QA gate blocks the send with `OUT_OF_STOCK`.
+
+![A run held back from sending: tool steps on the left, email preview in the middle, OUT_OF_STOCK verdict on the right](docs/run-held-back.png)
+
+**Approved.** A sale brief: the price comes from `check_inventory`, not from the brief, and all 9 checks pass.
+
+![An approved run: sale price from the catalog, 9 of 9 checks passed](docs/run-approved.png)
+
+The same run as Braze-ready Liquid and segment filters, each with a copy button:
+
+![Liquid tab and Segment JSON tab for the approved run](docs/liquid-and-segment.png)
+
+**From Slack.** A brief posted in a channel gets the verdict in its thread (via n8n, below), with a link
+that opens the run:
+
+<img src="docs/slack-thread.png" alt="Slack thread: a brief, the bot's 'On it' reply, then the approved verdict with a link to the run" width="500">
 
 ```
 brief ──► Claude agent ──MCP──► search_catalog / check_inventory / get_segment_rules ──► Postgres catalog
@@ -45,7 +66,7 @@ brief ──► Claude agent ──MCP──► search_catalog / check_inventory
   region-locked items and lookalike SKUs (GS vs adult, Low vs Low OG). The eval briefs try to bait the
   agent into using them.
 - **Prompt changes are measured.** `evals/run_agent_evals.py` runs every brief through the agent and
-  reports accuracy, grounding rate, latency and cost. The live app always uses the best prompt (v1.1);
+  reports accuracy, grounding rate, latency and cost. The live app always uses the best prompt (v1.2);
   older prompt files stay in `prompts/` only as development history.
 
 ## Run it locally

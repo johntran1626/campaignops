@@ -79,11 +79,27 @@ export function PayloadPanel({ run }: { run: CampaignRunResponse }) {
           />
           Agent notes
         </summary>
-        <p className="text-fg-muted mt-2 text-sm whitespace-pre-wrap">
-          {payload.notes || "No notes."}
-        </p>
+        <AgentNotes notes={payload.notes} />
       </details>
     </div>
+  );
+}
+
+const BULLET = /^\s*[-•*]\s+/;
+
+function AgentNotes({ notes }: { notes: string }) {
+  const lines = notes.split("\n").filter((line) => line.trim() !== "");
+  if (lines.length === 0) return <p className="text-fg-muted mt-2 text-sm">No notes.</p>;
+  if (!lines.every((line) => BULLET.test(line))) {
+    // Runs saved before the bulleted format still show as written.
+    return <p className="text-fg-muted mt-2 text-sm whitespace-pre-wrap">{notes}</p>;
+  }
+  return (
+    <ul className="text-fg-muted mt-2 list-disc space-y-1 pl-5 text-sm">
+      {lines.map((line, i) => (
+        <li key={i}>{line.replace(BULLET, "")}</li>
+      ))}
+    </ul>
   );
 }
 
