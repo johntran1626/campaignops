@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { useState } from "react";
+import { useElapsedSeconds } from "@/lib/use-elapsed";
 import { useFetch } from "@/lib/use-fetch";
 
 const LINKS = [
@@ -14,7 +16,15 @@ const loadHealth = () => api.health();
 
 function HealthIndicator() {
   const { data, error, loading } = useFetch(loadHealth);
-  if (loading) return <span className="text-fg-subtle text-xs">API checking</span>;
+  const [startedAt] = useState(() => Date.now());
+  const waited = useElapsedSeconds(loading ? startedAt : null);
+  if (loading) {
+    return (
+      <span role="status" className="tabular text-fg-subtle text-xs">
+        {waited < 3 ? "Connecting to API" : `API waking up from sleep, ${waited}s`}
+      </span>
+    );
+  }
   if (error || !data) {
     return (
       <span className="text-block flex items-center gap-1.5 text-xs" title={error}>

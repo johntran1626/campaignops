@@ -21,10 +21,32 @@ function detailToText(detail: unknown): string {
   return detail === undefined ? "" : JSON.stringify(detail);
 }
 
+/** Free Render sleeps when idle; while it wakes, requests fail to connect or get 502/503/504. */
+const WAKING_STATUSES = new Set([502, 503, 504]);
+const WAKE_TIMEOUT_MS = 90_000;
+const WAKE_RETRY_MS = 3_000;
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Read-only GETs retry until the API is awake. POSTs (paid agent runs) never retry. */
+async function fetchUntilAwake(url: string): Promise<Response> {
+  const deadline = Date.now() + WAKE_TIMEOUT_MS;
+  for (;;) {
+    try {
+      const res = await fetch(url);
+      if (!WAKING_STATUSES.has(res.status) || Date.now() >= deadline) return res;
+    } catch (err) {
+      if (Date.now() >= deadline) throw err;
+    }
+    await pause(WAKE_RETRY_MS);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const url = `${BASE_URL}${path}`;
   let res: Response;
   try {
-    res = await fetch(`${BASE_URL}${path}`, init);
+    res = init ? await fetch(url, init) : await fetchUntilAwake(url);
   } catch {
     throw new ApiError(`Cannot reach the API at ${BASE_URL}. Is the backend running?`, 0);
   }
