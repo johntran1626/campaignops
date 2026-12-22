@@ -24,9 +24,9 @@ The same run as Braze-ready Liquid and segment filters, each with a copy button:
 ![Liquid tab and Segment JSON tab for the approved run](docs/liquid-and-segment.png)
 
 **From Slack.** A brief posted in a channel gets the verdict in its thread (via n8n, below), with a link
-that opens the run:
+that opens the run. Approved on the left, held back on the right:
 
-<img src="docs/slack-thread.png" alt="Slack thread: a brief, the bot's 'On it' reply, then the approved verdict with a link to the run" width="500">
+![Two Slack threads side by side: the Military Blue brief approved, and the Black Cat brief held back with OUT_OF_STOCK](docs/slack-threads.png)
 
 ```
 brief ──► Claude agent ──MCP──► search_catalog / check_inventory / get_segment_rules ──► Postgres catalog
