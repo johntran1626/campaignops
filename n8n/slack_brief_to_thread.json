@@ -1,0 +1,162 @@
+{
+  "id": "cmpgnOpsSlack01",
+  "name": "CampaignOps: Slack brief to thread reply",
+  "nodes": [
+    {
+      "id": "8f1c2a10-0001-4a6e-9c11-000000000001",
+      "name": "Slack message",
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "webhookId": "4c1b8f0e-6a2d-4e57-9b3a-2f7d1c9e5a10",
+      "credentials": {
+        "slackApi": {
+          "id": "cmpgnOpsSlackCr",
+          "name": "CampaignOps Slack bot"
+        }
+      }
+    },
+    {
+      "id": "8f1c2a10-0002-4a6e-9c11-000000000002",
+      "name": "Keep new briefs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Only top-level human messages are briefs: skip bot posts (our own replies), edits, and thread replies.\nconst clean = (text) =>\n  text\n    .replace(/<([^|>]+)\\|([^>]+)>/g, '$2')\n    .replace(/<([^>]+)>/g, '$1')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&amp;/g, '&')\n    .trim();\nreturn $input\n  .all()\n  .map((item) => item.json)\n  .filter((e) => !e.bot_id && !e.subtype && !e.thread_ts && typeof e.text === 'string')\n  .map((e) => ({ json: { brief: clean(e.text), channel: e.channel, ts: e.ts } }))\n  .filter((item) => item.json.brief.length >= 10);"
+      }
+    },
+    {
+      "id": "8f1c2a10-0003-4a6e-9c11-000000000003",
+      "name": "Ack in thread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $('Keep new briefs').first().json.channel, thread_ts: $('Keep new briefs').first().json.ts, unfurl_links: false, text: ':hourglass_flowing_sand: On it: catalog lookups, Braze payload, QA gate. About a minute.' }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "cmpgnOpsSlackCr",
+          "name": "CampaignOps Slack bot"
+        }
+      }
+    },
+    {
+      "id": "8f1c2a10-0005-4a6e-9c11-000000000005",
+      "name": "Run brief (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cmpgnOpsRunBrf1"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8f1c2a10-0006-4a6e-9c11-000000000006",
+      "name": "Reply in thread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        120
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/chat.postMessage",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ channel: $('Keep new briefs').first().json.channel, thread_ts: $('Keep new briefs').first().json.ts, unfurl_links: false, text: ($json.error ? ':warning: Could not run this brief: ' + ($json.error.message || $json.error) : [$json.status_line, $json.details].filter(Boolean).join('\\n')) }) }}",
+        "options": {}
+      },
+      "credentials": {
+        "slackApi": {
+          "id": "cmpgnOpsSlackCr",
+          "name": "CampaignOps Slack bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Slack message": {
+      "main": [
+        [
+          {
+            "node": "Keep new briefs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep new briefs": {
+      "main": [
+        [
+          {
+            "node": "Ack in thread",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run brief (sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run brief (sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Reply in thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

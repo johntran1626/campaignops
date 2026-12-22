@@ -30,7 +30,7 @@ brief ──► Claude agent ──MCP──► search_catalog / check_inventory
 | `evals/` | 79 deterministic QA cases (free, run in CI) and 43 messy agent briefs with traps (paid, compares prompt versions). |
 | `frontend/` | Next.js app: write a brief, see the agent's catalog lookups, the email, and the QA verdict; a Tests page shows the latest agent test results. |
 | `supabase/` | Schema, and the seed catalog (45 SKUs, 8 segments) with deliberate edge cases. |
-| `n8n/` | Self-hosted n8n workflow: a brief form → the live API → the verdict posted to Slack. |
+| `n8n/` | Self-hosted n8n workflows: a brief posted in Slack (or a form) → the live API → the verdict in the Slack thread. |
 | `contracts/` | JSON Schema generated from the Pydantic models. The frontend's TypeScript types are generated from it. |
 
 ## Design choices
@@ -80,17 +80,25 @@ uv run python -m evals.run_agent_evals --limit 3 --versions v1.1   # quick paid 
 SQL or TS types are stale. CI runs it on every push. The paid eval runs only when started by hand
 (Actions → evals → Run workflow).
 
-## n8n workflow (brief → Slack verdict)
+## n8n workflows (brief in Slack → verdict in the thread)
 
-`n8n/campaign_brief_to_slack.json` wires the API into a team workflow with no app changes:
-form trigger (the brief) → `POST /api/campaigns/generate` → a Code node reads the QA verdict → Slack incoming
-webhook (approved, held back with the blocking violation codes, or spend limit hit) → the verdict shown on the
-form's thank-you page. The input is a form rather than a Slack message because Slack can only call a public
-URL, and this n8n runs on a laptop.
+Three workflows in `n8n/`, no app changes needed:
+
+- `slack_brief_to_thread.json`: a marketer posts a brief in a Slack channel the bot is in → n8n replies in the
+  thread right away ("On it"), runs the brief, then replies with the verdict: approved, or held back with the
+  blocking violation codes, plus a link that opens the run (email preview, Liquid, segment JSON).
+- `brief_form_to_slack.json`: the same from an n8n form; the verdict goes to a channel webhook and the form page.
+- `run_brief.json`: the shared sub-workflow both call: wake the free API (it returns 503 while it starts),
+  `POST /api/campaigns/generate`, turn the QA result into Slack text.
+
+Slack only delivers events to a public URL, so `start.sh` opens a free Cloudflare quick tunnel to the local n8n
+and prints the Request URL for the Slack app's Event Subscriptions (it changes on each start).
 
 ```bash
-# n8n/.env (gitignored): CAMPAIGNOPS_API_URL, CAMPAIGNOPS_SITE_URL, SLACK_WEBHOOK_URL
-./n8n/start.sh    # Docker; imports the workflow, then open http://localhost:5678
+# n8n/.env (gitignored): CAMPAIGNOPS_API_URL, CAMPAIGNOPS_SITE_URL, SLACK_WEBHOOK_URL,
+#                        SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET (Slack app scopes: chat:write,
+#                        channels:history, channels:read, incoming-webhook; event: message.channels)
+./n8n/start.sh    # Docker; imports and publishes the workflows, then open http://localhost:5678
 ```
 
 ## Deploy

@@ -1,0 +1,164 @@
+{
+  "id": "cmpgnOpsBrief01",
+  "name": "CampaignOps: brief form to Slack",
+  "nodes": [
+    {
+      "id": "8f1c2a10-0001-4a6e-9c11-000000000001",
+      "name": "Campaign brief form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "formTitle": "CampaignOps: send a brief",
+        "formDescription": "Write the campaign brief the way you would in Slack. The agent builds the Braze payload, the QA gate checks it, and the verdict is posted to Slack. Unaffiliated demo, mock catalog.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Brief",
+              "fieldType": "textarea",
+              "placeholder": "Push the Black Cat 4s to Jordan collectors, mention size 10 is still in stock",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "campaign-brief"
+        }
+      },
+      "webhookId": "5b6c3f8e-2d1a-4c9b-8e7f-campaignbrief"
+    },
+    {
+      "id": "8f1c2a10-0002-4a6e-9c11-000000000002",
+      "name": "Brief",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "brief",
+              "type": "string",
+              "value": "={{ $json.Brief }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8f1c2a10-0003-4a6e-9c11-000000000003",
+      "name": "Run brief (sub-workflow)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "cmpgnOpsRunBrf1"
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      }
+    },
+    {
+      "id": "8f1c2a10-0004-4a6e-9c11-000000000004",
+      "name": "Post to Slack channel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: [$json.status_line, $json.brief_quote, $json.details].filter(Boolean).join('\\n') }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "8f1c2a10-0005-4a6e-9c11-000000000005",
+      "name": "Show verdict",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Run brief (sub-workflow)').first().json.headline }}",
+        "completionMessage": "Full details (payload, QA checks, agent notes) were posted to Slack.",
+        "options": {}
+      },
+      "webhookId": "7d2e9a41-3c5b-4f1e-9a2d-campaignverdct"
+    }
+  ],
+  "connections": {
+    "Campaign brief form": {
+      "main": [
+        [
+          {
+            "node": "Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief": {
+      "main": [
+        [
+          {
+            "node": "Run brief (sub-workflow)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run brief (sub-workflow)": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Slack channel": {
+      "main": [
+        [
+          {
+            "node": "Show verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
