@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState, type ReactNode } from "react";
-import { Skeleton } from "@/components/ui/Panel";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
-import type { CampaignRunResponse, PromptVersion } from "@/lib/types";
+import type { CampaignRunResponse } from "@/lib/types";
 import { useElapsedSeconds } from "@/lib/use-elapsed";
 import { useFetch } from "@/lib/use-fetch";
 import { BriefForm } from "./BriefForm";
@@ -22,7 +22,6 @@ type Phase =
 
 export function RunWorkspace() {
   const [brief, setBrief] = useState("");
-  const [version, setVersion] = useState<PromptVersion>("v1.1");
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const latestRequest = useRef(0);
 
@@ -38,7 +37,7 @@ export function RunWorkspace() {
     const id = ++latestRequest.current;
     setPhase({ kind: "running", startedAt: Date.now() });
     try {
-      const result = await api.generate(brief.trim(), version);
+      const result = await api.generate(brief.trim());
       if (id !== latestRequest.current) return;
       setPhase({ kind: "done", run: result });
       reloadRecent();
@@ -55,7 +54,6 @@ export function RunWorkspace() {
       const result = await api.getCampaign(runId);
       if (id !== latestRequest.current) return;
       setBrief(result.brief);
-      setVersion(result.prompt_version);
       setPhase({ kind: "done", run: result });
     } catch (err) {
       if (id !== latestRequest.current) return;
@@ -72,8 +70,6 @@ export function RunWorkspace() {
         <BriefForm
           brief={brief}
           onBriefChange={setBrief}
-          version={version}
-          onVersionChange={setVersion}
           running={running}
           elapsed={elapsed}
           onRun={run}

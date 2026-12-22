@@ -7,7 +7,7 @@ import { useFetch } from "@/lib/use-fetch";
 
 const LINKS = [
   { href: "/", label: "Run" },
-  { href: "/regression", label: "Regression" },
+  { href: "/tests", label: "Tests" },
 ] as const;
 
 const loadHealth = () => api.health();

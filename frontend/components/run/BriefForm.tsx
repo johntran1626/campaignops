@@ -1,7 +1,6 @@
 "use client";
 
 import { Play } from "@phosphor-icons/react";
-import { PROMPT_VERSIONS, type PromptVersion } from "@/lib/types";
 
 const MIN_LENGTH = 10;
 const MAX_LENGTH = 4000;
@@ -9,16 +8,12 @@ const MAX_LENGTH = 4000;
 export function BriefForm({
   brief,
   onBriefChange,
-  version,
-  onVersionChange,
   running,
   elapsed,
   onRun,
 }: {
   brief: string;
   onBriefChange: (value: string) => void;
-  version: PromptVersion;
-  onVersionChange: (value: PromptVersion) => void;
   running: boolean;
   elapsed: number;
   onRun: () => void;
@@ -68,24 +63,6 @@ export function BriefForm({
             {elapsed}s
           </span>
         ) : null}
-        <label className="text-fg-subtle ml-auto flex items-center gap-2 text-xs">
-          Prompt
-          <select
-            value={version}
-            onChange={(e) => {
-              const next = PROMPT_VERSIONS.find((v) => v === e.target.value);
-              if (next) onVersionChange(next);
-            }}
-            disabled={running}
-            className="border-line-strong bg-surface text-fg rounded-sm border px-1.5 py-1 text-xs disabled:opacity-60"
-          >
-            {PROMPT_VERSIONS.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
       {!running && length > 0 && length < MIN_LENGTH ? (
         <p className="text-fg-muted mt-2 text-xs">Briefs need at least {MIN_LENGTH} characters.</p>

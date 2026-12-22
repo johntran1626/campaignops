@@ -1,10 +1,4 @@
-import type {
-  CampaignRunResponse,
-  CampaignSummary,
-  EvalRunSummary,
-  HealthResponse,
-  PromptVersion,
-} from "./types";
+import type { CampaignRunResponse, CampaignSummary, EvalRunSummary, HealthResponse } from "./types";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -50,11 +44,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  generate: (brief: string, promptVersion: PromptVersion) =>
+  generate: (brief: string) =>
     request<CampaignRunResponse>("/api/campaigns/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ brief, prompt_version: promptVersion }),
+      body: JSON.stringify({ brief }),
     }),
   listCampaigns: (limit = 20) => request<CampaignSummary[]>(`/api/campaigns?limit=${limit}`),
   getCampaign: (runId: string) => request<CampaignRunResponse>(`/api/campaigns/${runId}`),

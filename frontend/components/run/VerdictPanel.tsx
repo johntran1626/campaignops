@@ -16,7 +16,6 @@ export function VerdictPanel({ run }: { run: CampaignRunResponse }) {
     formatSeconds(run.latency_ms),
     `${tokens.toLocaleString("en-US")} tokens`,
     cost != null ? `~$${cost.toFixed(2)}` : null,
-    run.prompt_version,
   ].filter((m): m is string => m !== null);
 
   return (

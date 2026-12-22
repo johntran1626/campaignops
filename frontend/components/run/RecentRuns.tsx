@@ -1,5 +1,5 @@
 import { CaretRight } from "@phosphor-icons/react";
-import { Skeleton } from "@/components/ui/Panel";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { formatDate } from "@/lib/format";
 import type { FetchState } from "@/lib/use-fetch";
 import type { CampaignSummary } from "@/lib/types";

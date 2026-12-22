@@ -28,7 +28,7 @@ brief ──► Claude agent ──MCP──► search_catalog / check_inventory
 | `backend/` | FastAPI app: a hand-written Claude tool-use loop (so every MCP call shows up in the trace), the QA gate, and storage. |
 | `prompts/` | Versioned system prompts (`v1.0` baseline, `v1.1` refined), the brand voice guide and the written QA policy. |
 | `evals/` | 79 deterministic QA cases (free, run in CI) and 43 messy agent briefs with traps (paid, compares prompt versions). |
-| `frontend/` | Next.js dashboard: run the agent, inspect the MCP trace, payload and QA scorecard, and compare prompt versions. |
+| `frontend/` | Next.js app: write a brief, see the agent's catalog lookups, the email, and the QA verdict; a Tests page shows the latest agent test results. |
 | `supabase/` | Schema, and the seed catalog (45 SKUs, 8 segments) with deliberate edge cases. |
 | `contracts/` | JSON Schema generated from the Pydantic models. The frontend's TypeScript types are generated from it. |
 
@@ -43,8 +43,9 @@ brief ──► Claude agent ──MCP──► search_catalog / check_inventory
 - **Traps on purpose.** The seed catalog has sold-out grails, sold-out popular sizes, sale prices,
   region-locked items and lookalike SKUs (GS vs adult, Low vs Low OG). The eval briefs try to bait the
   agent into using them.
-- **Prompt changes are measured.** `evals/run_agent_evals.py` runs every brief through each prompt
-  version and reports accuracy, grounding rate, latency and cost, with per-case regressions marked.
+- **Prompt changes are measured.** `evals/run_agent_evals.py` runs every brief through the agent and
+  reports accuracy, grounding rate, latency and cost. The live app always uses the best prompt (v1.1);
+  older prompt files stay in `prompts/` only as development history.
 
 ## Run it locally
 
