@@ -30,6 +30,7 @@ brief ──► Claude agent ──MCP──► search_catalog / check_inventory
 | `evals/` | 79 deterministic QA cases (free, run in CI) and 43 messy agent briefs with traps (paid, compares prompt versions). |
 | `frontend/` | Next.js app: write a brief, see the agent's catalog lookups, the email, and the QA verdict; a Tests page shows the latest agent test results. |
 | `supabase/` | Schema, and the seed catalog (45 SKUs, 8 segments) with deliberate edge cases. |
+| `n8n/` | Self-hosted n8n workflow: a brief form → the live API → the verdict posted to Slack. |
 | `contracts/` | JSON Schema generated from the Pydantic models. The frontend's TypeScript types are generated from it. |
 
 ## Design choices
@@ -78,6 +79,19 @@ uv run python -m evals.run_agent_evals --limit 3 --versions v1.1   # quick paid 
 (no `any`, max 300 lines per file), `tsc --strict` and knip. It also fails if the generated schema, seed
 SQL or TS types are stale. CI runs it on every push. The paid eval runs only when started by hand
 (Actions → evals → Run workflow).
+
+## n8n workflow (brief → Slack verdict)
+
+`n8n/campaign_brief_to_slack.json` wires the API into a team workflow with no app changes:
+form trigger (the brief) → `POST /api/campaigns/generate` → a Code node reads the QA verdict → Slack incoming
+webhook (approved, held back with the blocking violation codes, or spend limit hit) → the verdict shown on the
+form's thank-you page. The input is a form rather than a Slack message because Slack can only call a public
+URL, and this n8n runs on a laptop.
+
+```bash
+# n8n/.env (gitignored): CAMPAIGNOPS_API_URL, CAMPAIGNOPS_SITE_URL, SLACK_WEBHOOK_URL
+./n8n/start.sh    # Docker; imports the workflow, then open http://localhost:5678
+```
 
 ## Deploy
 

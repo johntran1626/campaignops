@@ -1,0 +1,185 @@
+{
+  "id": "cmpgnOpsBrief01",
+  "name": "CampaignOps: brief to Slack verdict",
+  "nodes": [
+    {
+      "id": "8f1c2a10-0001-4a6e-9c11-000000000001",
+      "name": "Campaign brief form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5b6c3f8e-2d1a-4c9b-8e7f-campaignbrief",
+      "parameters": {
+        "formTitle": "CampaignOps: send a brief",
+        "formDescription": "Write the campaign brief the way you would in Slack. The agent builds the Braze payload, the QA gate checks it, and the verdict is posted to Slack. Unaffiliated demo, mock catalog.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Brief",
+              "fieldType": "textarea",
+              "placeholder": "Push the Black Cat 4s to Jordan collectors, mention size 10 is still in stock",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "campaign-brief"
+        }
+      }
+    },
+    {
+      "id": "8f1c2a10-0006-4a6e-9c11-000000000006",
+      "name": "Wake API",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Free Render sleeps after 15 min idle and answers 503 while it wakes (about a minute).\n// Poll /health every 5 s for up to 2 min before sending the brief.\nconst base = $env.CAMPAIGNOPS_API_URL;\nconst wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\nfor (let attempt = 0; attempt < 24; attempt++) {\n  const res = await this.helpers.httpRequest({\n    url: `${base}/health`,\n    returnFullResponse: true,\n    ignoreHttpStatusErrors: true,\n    timeout: 10000,\n  }).catch(() => null);\n  if (res && res.statusCode === 200) return $input.all();\n  await wait(5000);\n}\nthrow new Error('The CampaignOps API did not wake up within 2 minutes.');"
+      }
+    },
+    {
+      "id": "8f1c2a10-0002-4a6e-9c11-000000000002",
+      "name": "Run agent + QA gate",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CAMPAIGNOPS_API_URL }}/api/campaigns/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ brief: $json.Brief }) }}",
+        "options": {
+          "timeout": 240000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "8f1c2a10-0003-4a6e-9c11-000000000003",
+      "name": "Read verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const res = $json;\nconst code = res.statusCode;\nconst body = res.body || {};\nconst site = $env.CAMPAIGNOPS_SITE_URL || '';\nconst clip = (s, max) => s.length <= max ? s : s.slice(0, s.lastIndexOf(' ', max)) + '\u2026';\n\nif (code !== 200) {\n  const detail = typeof body.detail === 'string' ? body.detail : 'No detail from the API.';\n  const why = code === 429 ? 'Demo spend limit reached' : code === 503 ? 'Agent unavailable' : `API error ${code}`;\n  return { json: {\n    outcome: 'error',\n    headline: `:warning: ${why}`,\n    text: `:warning: *${why}.* ${detail}`,\n  } };\n}\n\nconst qa = body.qa;\nconst p = body.payload;\nconst approved = qa.status === 'approved';\nconst blocks = qa.violations.filter(v => v.severity === 'block');\nconst warns = qa.violations.filter(v => v.severity === 'warn');\nconst lines = [];\nlines.push(approved\n  ? ':white_check_mark: *Approved*: ready to schedule in Braze.'\n  : ':no_entry: *Held back*: the QA gate stopped this send.');\nlines.push(`> ${clip(body.brief.replace(/\\n/g, ' '), 280)}`);\nif (p) {\n  lines.push(`*Campaign:* ${p.campaign_name}`);\n  lines.push(`*Subject:* ${p.subject}`);\n  lines.push(`*Segment:* \\`${p.segment_id}\\``);\n  if (p.products.length) {\n    lines.push('*Products:* ' + p.products.map(x => `${x.name} ($${(x.price_cents / 100).toFixed(2)})`).join(', '));\n  }\n} else if (body.error) {\n  lines.push(`*Agent error:* ${body.error}`);\n}\nfor (const v of blocks) lines.push(`:x: \\`${v.code}\\` ${v.detail}`);\nfor (const v of warns) lines.push(`:warning: \\`${v.code}\\` ${v.detail}`);\nif (p && p.notes) lines.push(`*Agent notes:* ${clip(p.notes, 400)}`);\nconst score = qa.brand_voice_score == null ? 'skipped' : qa.brand_voice_score.toFixed(2);\nlines.push(`_Brand voice ${score} \u00b7 ${(body.latency_ms / 1000).toFixed(0)} s \u00b7 run ${body.run_id}_`);\nif (site) lines.push(`<${site}/?run=${body.run_id}|Open this run: email preview, Liquid, segment JSON>`);\n\nreturn { json: {\n  outcome: qa.status,\n  headline: approved ? 'Approved: ready to schedule.' : `Held back: ${blocks.map(v => v.code).join(', ') || 'see Slack'}.`,\n  text: lines.join('\\n'),\n} };"
+      }
+    },
+    {
+      "id": "8f1c2a10-0004-4a6e-9c11-000000000004",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "8f1c2a10-0005-4a6e-9c11-000000000005",
+      "name": "Show verdict",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        0
+      ],
+      "webhookId": "7d2e9a41-3c5b-4f1e-9a2d-campaignverdct",
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $('Read verdict').item.json.headline }}",
+        "completionMessage": "Full details (payload, QA checks, agent notes) were posted to Slack.",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Campaign brief form": {
+      "main": [
+        [
+          {
+            "node": "Wake API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run agent + QA gate": {
+      "main": [
+        [
+          {
+            "node": "Read verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read verdict": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post to Slack": {
+      "main": [
+        [
+          {
+            "node": "Show verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wake API": {
+      "main": [
+        [
+          {
+            "node": "Run agent + QA gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

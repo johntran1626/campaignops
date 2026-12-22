@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
@@ -20,9 +20,14 @@ type Phase =
   | { kind: "done"; run: CampaignRunResponse }
   | { kind: "error"; message: string };
 
-export function RunWorkspace() {
+/** Keep the address bar on the run being shown, so the URL can be shared. */
+function rememberRun(runId: string) {
+  window.history.replaceState(null, "", `?run=${runId}`);
+}
+
+export function RunWorkspace({ initialRunId }: { initialRunId: string | null }) {
   const [brief, setBrief] = useState("");
-  const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  const [phase, setPhase] = useState<Phase>(initialRunId ? { kind: "loading" } : { kind: "idle" });
   const latestRequest = useRef(0);
 
   const loadRecent = useCallback(() => api.listCampaigns(20), []);
@@ -40,6 +45,7 @@ export function RunWorkspace() {
       const result = await api.generate(brief.trim());
       if (id !== latestRequest.current) return;
       setPhase({ kind: "done", run: result });
+      rememberRun(result.run_id);
       reloadRecent();
     } catch (err) {
       if (id !== latestRequest.current) return;
@@ -47,18 +53,29 @@ export function RunWorkspace() {
     }
   }
 
-  async function openPast(runId: string) {
+  const showRun = useCallback((runId: string) => {
     const id = ++latestRequest.current;
+    api.getCampaign(runId).then(
+      (result) => {
+        if (id !== latestRequest.current) return;
+        setBrief(result.brief);
+        setPhase({ kind: "done", run: result });
+        rememberRun(result.run_id);
+      },
+      (err: unknown) => {
+        if (id !== latestRequest.current) return;
+        setPhase({ kind: "error", message: errorMessage(err) });
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    if (initialRunId) showRun(initialRunId);
+  }, [initialRunId, showRun]);
+
+  function openPast(runId: string) {
     setPhase({ kind: "loading" });
-    try {
-      const result = await api.getCampaign(runId);
-      if (id !== latestRequest.current) return;
-      setBrief(result.brief);
-      setPhase({ kind: "done", run: result });
-    } catch (err) {
-      if (id !== latestRequest.current) return;
-      setPhase({ kind: "error", message: errorMessage(err) });
-    }
+    showRun(runId);
   }
 
   const done = phase.kind === "done" ? phase.run : null;
