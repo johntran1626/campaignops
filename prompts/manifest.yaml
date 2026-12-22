@@ -10,3 +10,9 @@ versions:
       Refined. Explicit tool procedure (segment -> search with region + in-stock filters ->
       check_inventory on every featured SKU), exact-price and scarcity rules, Braze Liquid rules with
       default filters, the full brand voice guide and QA policy, and a substitution rule for impossible asks.
+  v1.2:
+    created: 2026-12-21
+    summary: >
+      Live default. Never swaps a product the marketer named: a sold-out or region-blocked named product is
+      kept so the QA gate holds the send, with in-stock alternatives listed in notes. Unsupported claims are
+      still left out. Greeting must read naturally with the Liquid default.

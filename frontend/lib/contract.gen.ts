@@ -86,7 +86,7 @@ export interface CampaignBriefRequest {
    * The marketer's raw brief.
    */
   brief: string;
-  prompt_version?: "v1.0" | "v1.1";
+  prompt_version?: "v1.0" | "v1.1" | "v1.2";
 }
 /**
  * This interface was referenced by `ContractRoot`'s JSON-Schema
@@ -102,7 +102,7 @@ export interface CampaignRunResponse {
    * Null when the agent failed to produce a valid payload.
    */
   payload: BrazeCampaignPayload | null;
-  prompt_version: "v1.0" | "v1.1";
+  prompt_version: "v1.0" | "v1.1" | "v1.2";
   qa: QAEvalResult;
   run_id: string;
   trace: ToolTraceItem[];
@@ -179,7 +179,7 @@ export interface Usage {
 export interface CampaignSummary {
   created_at: string;
   latency_ms: number;
-  prompt_version: "v1.0" | "v1.1";
+  prompt_version: "v1.0" | "v1.1" | "v1.2";
   run_id: string;
   status: "approved" | "quarantined";
   subject: string | null;
@@ -237,7 +237,7 @@ export interface EvalRunSummary {
   model: string;
   p95_latency_ms: number;
   passed: number;
-  prompt_version: "v1.0" | "v1.1";
+  prompt_version: "v1.0" | "v1.1" | "v1.2";
   run_id: string;
   total: number;
 }

@@ -25,6 +25,8 @@ def test_case_ids_are_unique_and_references_exist() -> None:
     assert len(ids) == len(set(ids))
     skus = set(CATALOG.by_sku())
     for case in agent_cases():
-        assert set(case.must_not_feature + case.should_feature_any) <= skus, case.id
+        assert set(case.must_not_feature + case.must_feature + case.should_feature_any) <= skus, (
+            case.id
+        )
         if case.expected_segment:
             assert CATALOG.segment(case.expected_segment) is not None, case.id

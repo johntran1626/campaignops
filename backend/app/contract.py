@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-PromptVersion = Literal["v1.0", "v1.1"]
+PromptVersion = Literal["v1.0", "v1.1", "v1.2"]
 ToolName = Literal["search_catalog", "check_inventory", "get_segment_rules"]
 ViolationCode = Literal[
     "SKU_NOT_FOUND",  # a featured SKU is not in the catalog
@@ -33,7 +33,7 @@ class _Strict(BaseModel):
 
 class CampaignBriefRequest(_Strict):
     brief: str = Field(min_length=10, max_length=4000, description="The marketer's raw brief.")
-    prompt_version: PromptVersion = "v1.1"
+    prompt_version: PromptVersion = "v1.2"
 
 
 # ---------- Agent output (also the structured-output schema Claude must fill) ----------

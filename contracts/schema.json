@@ -70,10 +70,11 @@
           "type": "string"
         },
         "prompt_version": {
-          "default": "v1.1",
+          "default": "v1.2",
           "enum": [
             "v1.0",
-            "v1.1"
+            "v1.1",
+            "v1.2"
           ],
           "title": "Prompt Version",
           "type": "string"
@@ -131,7 +132,8 @@
         "prompt_version": {
           "enum": [
             "v1.0",
-            "v1.1"
+            "v1.1",
+            "v1.2"
           ],
           "title": "Prompt Version",
           "type": "string"
@@ -185,7 +187,8 @@
         "prompt_version": {
           "enum": [
             "v1.0",
-            "v1.1"
+            "v1.1",
+            "v1.2"
           ],
           "title": "Prompt Version",
           "type": "string"
@@ -362,7 +365,8 @@
         "prompt_version": {
           "enum": [
             "v1.0",
-            "v1.1"
+            "v1.1",
+            "v1.2"
           ],
           "title": "Prompt Version",
           "type": "string"

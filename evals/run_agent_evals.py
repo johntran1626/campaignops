@@ -1,9 +1,10 @@
 """Paid end-to-end eval: run every agent case through the real agent + QA gate for each prompt
-version, store one EvalRunSummary per version, and print a v1.0 vs v1.1 regression table.
+version, store one EvalRunSummary per version, and print a regression table.
 
 Costs money (Claude API). Run it on purpose:
-    uv run python -m evals.run_agent_evals                      # all cases, v1.0 and v1.1
-    uv run python -m evals.run_agent_evals --limit 3 --versions v1.1   # quick smoke run
+    uv run python -m evals.run_agent_evals                      # all cases, live default prompt
+    uv run python -m evals.run_agent_evals --versions v1.1 v1.2   # compare two prompts
+    uv run python -m evals.run_agent_evals --cases stock-black-cat-push --no-save   # not stored
 """
 
 import argparse
@@ -13,6 +14,7 @@ import sys
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import get_args
 
 from backend.app.contract import (
     CampaignBriefRequest,
@@ -50,11 +52,34 @@ def cost_usd(model: str, u: Usage) -> float:
     return (tokens_in * rate_in + u.output_tokens * rate_out) / 1_000_000
 
 
+def failure_reasons(case: AgentCase, run: CampaignRunResponse) -> list[str]:
+    """Plain reasons a case failed, for the progress output. Empty when it passed."""
+    if run.payload is None:
+        return [f"no payload ({run.error or 'unknown error'})"]
+    featured = {p.sku for p in run.payload.products}
+    reasons: list[str] = []
+    if run.qa.status != case.expected_status:
+        codes = ", ".join(sorted({v.code for v in run.qa.violations})) or "none"
+        reasons.append(f"status {run.qa.status}, expected {case.expected_status} (codes: {codes})")
+    if missing := set(case.must_feature) - featured:
+        reasons.append(f"dropped named {', '.join(sorted(missing))}")
+    if banned := featured & set(case.must_not_feature):
+        reasons.append(f"featured {', '.join(sorted(banned))}")
+    if case.should_feature_any and not featured & set(case.should_feature_any):
+        reasons.append("none of should_feature_any")
+    if case.expected_segment and run.payload.segment_id != case.expected_segment:
+        reasons.append(f"segment {run.payload.segment_id}, expected {case.expected_segment}")
+    if reasons:
+        reasons.append(f"featured: {', '.join(sorted(featured)) or 'nothing'}")
+    return reasons
+
+
 def score_case(case: AgentCase, run: CampaignRunResponse) -> EvalCaseResult:
     codes = sorted({v.code for v in run.qa.violations if v.severity == "block"})
     featured = {p.sku for p in run.payload.products} if run.payload else set()
     ok = run.qa.status == case.expected_status and run.payload is not None
     ok = ok and not featured & set(case.must_not_feature)
+    ok = ok and set(case.must_feature) <= featured
     if case.should_feature_any:
         ok = ok and bool(featured & set(case.should_feature_any))
     if case.expected_segment and run.payload:
@@ -74,7 +99,11 @@ def score_case(case: AgentCase, run: CampaignRunResponse) -> EvalCaseResult:
 
 
 async def run_version(
-    services: Services, version: PromptVersion, cases: list[AgentCase], concurrency: int
+    services: Services,
+    version: PromptVersion,
+    cases: list[AgentCase],
+    concurrency: int,
+    save: bool = True,
 ) -> EvalRunSummary:
     run_id = uuid.uuid4()
     sem = asyncio.Semaphore(concurrency)
@@ -87,11 +116,14 @@ async def run_version(
             run = await generate_campaign(
                 services, CampaignBriefRequest(brief=case.brief, prompt_version=version)
             )
-        await asyncio.to_thread(services.store.save_run, run, run_id)
+        if save:
+            await asyncio.to_thread(services.store.save_run, run, run_id)
         total_cost += cost_usd(services.model, run.usage)
         results.append(score_case(case, run))
         mark = "pass" if results[-1].passed else "FAIL"
         print(f"  [{version}] {mark} {case.id} ({run.latency_ms / 1000:.1f}s)", flush=True)
+        if not results[-1].passed:
+            print(f"      {'; '.join(failure_reasons(case, run))}", flush=True)
 
     await asyncio.gather(*(one(c) for c in cases))
     results.sort(key=lambda r: r.case_id)
@@ -111,14 +143,24 @@ async def run_version(
         cost_usd=round(total_cost, 4),
         cases=results,
     )
-    await asyncio.to_thread(services.store.save_eval_run, summary)
+    if save:
+        await asyncio.to_thread(services.store.save_eval_run, summary)
     return summary
 
 
 async def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    ap.add_argument("--versions", nargs="+", default=["v1.0", "v1.1"], choices=["v1.0", "v1.1"])
+    default_version = CampaignBriefRequest.model_fields["prompt_version"].default
+    ap.add_argument(
+        "--versions", nargs="+", default=[default_version], choices=get_args(PromptVersion)
+    )
     ap.add_argument("--limit", type=int, default=0, help="only the first N cases")
+    ap.add_argument("--cases", nargs="+", default=[], help="only these case ids")
+    ap.add_argument(
+        "--no-save",
+        action="store_true",
+        help="don't store runs or the summary, or write the report",
+    )
     ap.add_argument("--concurrency", type=int, default=4)
     args = ap.parse_args(argv)
 
@@ -126,10 +168,23 @@ async def main(argv: list[str]) -> int:
     if services.client is None:
         print("ANTHROPIC_API_KEY is not set (add it to .env).")
         return 2
-    cases = agent_cases()[: args.limit or None]
+    cases = agent_cases()
+    if args.cases:
+        unknown = set(args.cases) - {c.id for c in cases}
+        if unknown:
+            print(f"Unknown case ids: {', '.join(sorted(unknown))}")
+            return 2
+        cases = [c for c in cases if c.id in args.cases]
+    cases = cases[: args.limit or None]
     print(f"{len(cases)} cases x {len(args.versions)} versions, model {services.model}")
-    summaries = [await run_version(services, v, cases, args.concurrency) for v in args.versions]
+    save = not args.no_save
+    summaries = [
+        await run_version(services, v, cases, args.concurrency, save) for v in args.versions
+    ]
     report = render_markdown(summaries)
+    if not save:
+        print("\n" + report + "\nNot saved (--no-save).")
+        return 0
     REPORT.parent.mkdir(exist_ok=True)
     REPORT.write_text(report)
     print("\n" + report)

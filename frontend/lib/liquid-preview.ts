@@ -2,7 +2,7 @@
  * Renders the agent's Liquid the way a subscriber with no profile data would see it:
  * `{{ x | default: 'y' }}` becomes y, `assign` values are used, and every `if` / `elsif`
  * condition counts as false, so an `else` branch shows when there is one.
- * The agent may only use if / elsif / else / endif and assign (prompts/v1.1/system.md).
+ * The agent may only use if / elsif / else / endif and assign (prompts/v1.2/system.md).
  */
 const TAG = /(\{\{[\s\S]*?\}\}(?!\})|\{%[\s\S]*?%\})/;
 const QUOTED = /^(['"])([\s\S]*)\1$/;

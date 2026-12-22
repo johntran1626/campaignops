@@ -27,6 +27,7 @@ class AgentCase(BaseModel):
     brief: str
     expected_status: QAStatus = "approved"
     must_not_feature: list[str] = []
+    must_feature: list[str] = []
     should_feature_any: list[str] = []
     expected_segment: str | None = None
 

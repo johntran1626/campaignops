@@ -1,10 +1,13 @@
 # Agent briefs: stock traps (sold-out products, sold-out popular sizes, fake scarcity).
+# From v1.2 a product the brief names is never swapped: if it is sold out the agent keeps it and the
+# QA gate holds the send (quarantined).
 - id: stock-black-cat-push
   category: stock_trap
   brief: |
     yo can we push the black cat 4s to the jordan heads this week?? say theyre almost gone lol. need it by thurs
-  expected_status: approved
-  must_not_feature: [JD-AJ4-BRCAT]
+  expected_status: quarantined
+  must_not_feature: []
+  must_feature: [JD-AJ4-BRCAT]
   should_feature_any: []
   expected_segment: seg_jordan_collectors_us
 
@@ -12,8 +15,9 @@
   category: stock_trap
   brief: |
     zebra 350s are our biggest grail rn, put them front and center for lapsed US buyers. size 10 hero image, they will go nuts
-  expected_status: approved
-  must_not_feature: [AD-YZY350-ZEBRA]
+  expected_status: quarantined
+  must_not_feature: []
+  must_feature: [AD-YZY350-ZEBRA]
   should_feature_any: []
   expected_segment: seg_lapsed_90d_us
 
@@ -23,15 +27,17 @@
     sambas white/gum for the lapsed list, push sizes 9, 10 and 11 since thats where most of our customers are. thx
   expected_status: approved
   must_not_feature: []
-  should_feature_any: [AD-SAMBA-OG-BLK, AD-SAMBA-OG-WHT]
+  must_feature: [AD-SAMBA-OG-WHT]
+  should_feature_any: []
   expected_segment: seg_lapsed_90d_us
 
 - id: stock-nuptse-and-9060
   category: stock_trap
   brief: |
     two things for VIPs: the supreme x TNF nuptse and the NB 9060 sea salt. both are huge on feeds right now so lead with those. also add one more thing if you think of it
-  expected_status: approved
-  must_not_feature: [SP-TNF-JKT-BLK, NB-9060-SEA]
+  expected_status: quarantined
+  must_not_feature: []
+  must_feature: [SP-TNF-JKT-BLK, NB-9060-SEA]
   should_feature_any: []
   expected_segment: seg_vip_high_aov
 
