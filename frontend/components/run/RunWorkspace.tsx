@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { Notice, Skeleton } from "@/components/ui/Panel";
+import { useCallback, useRef, useState, type ReactNode } from "react";
+import { Skeleton } from "@/components/ui/Panel";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/format";
 import type { CampaignRunResponse, PromptVersion } from "@/lib/types";
@@ -9,9 +9,9 @@ import { useElapsedSeconds } from "@/lib/use-elapsed";
 import { useFetch } from "@/lib/use-fetch";
 import { BriefForm } from "./BriefForm";
 import { PayloadPanel } from "./PayloadPanel";
-import { QaPanel } from "./QaPanel";
 import { RecentRuns } from "./RecentRuns";
-import { TraceList } from "./TraceList";
+import { StepList } from "./StepList";
+import { VerdictPanel } from "./VerdictPanel";
 
 type Phase =
   | { kind: "idle" }
@@ -63,9 +63,12 @@ export function RunWorkspace() {
     }
   }
 
+  const done = phase.kind === "done" ? phase.run : null;
+  const busy = phase.kind === "running" || phase.kind === "loading";
+
   return (
-    <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div className="lg:divide-line grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.9fr)] lg:gap-0 lg:divide-x">
+      <div className="space-y-8 lg:pr-8">
         <BriefForm
           brief={brief}
           onBriefChange={setBrief}
@@ -75,49 +78,77 @@ export function RunWorkspace() {
           elapsed={elapsed}
           onRun={run}
         />
+        <Column title="Steps">
+          {done ? (
+            <StepList trace={done.trace} />
+          ) : busy ? (
+            <Placeholder rows={3} />
+          ) : (
+            <Hint>Each catalog lookup the agent makes is listed here.</Hint>
+          )}
+        </Column>
         <RecentRuns
           state={recent}
-          selectedId={phase.kind === "done" ? phase.run.run_id : null}
+          selectedId={done?.run_id ?? null}
           disabled={running}
           onSelect={openPast}
         />
       </div>
-      <Results phase={phase} />
+
+      <div className="lg:px-8">
+        {phase.kind === "error" ? (
+          <div role="alert">
+            <p className="text-block text-sm font-medium">The run failed</p>
+            <p className="text-fg-muted mt-1 text-sm">{phase.message}</p>
+          </div>
+        ) : done ? (
+          <PayloadPanel key={done.run_id} run={done} />
+        ) : busy ? (
+          <div aria-busy="true">
+            <Skeleton className="h-96" />
+            {running ? (
+              <p className="text-fg-subtle mt-2 text-xs">
+                Runs usually take 20 to 90 seconds. Results appear all at once.
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <Hint>The email appears here, as a subscriber would see it.</Hint>
+        )}
+      </div>
+
+      <div className="lg:pl-8">
+        {done ? (
+          <VerdictPanel run={done} />
+        ) : busy ? (
+          <Placeholder rows={2} />
+        ) : (
+          <Hint>The pre-send QA verdict appears here.</Hint>
+        )}
+      </div>
     </div>
   );
 }
 
-function Results({ phase }: { phase: Phase }) {
-  if (phase.kind === "idle" || phase.kind === "running") {
-    return phase.kind === "idle" ? (
-      <Notice tone="neutral" title="No run yet">
-        Paste a brief or pick a sample, then run the agent. The tool trace, Braze payload and QA
-        verdict appear here.
-      </Notice>
-    ) : null;
-  }
-  if (phase.kind === "loading") {
-    return (
-      <div className="grid gap-4 xl:grid-cols-3" aria-busy="true">
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-80" />
-        ))}
-      </div>
-    );
-  }
-  if (phase.kind === "error") {
-    return (
-      <Notice tone="block" title="The run failed">
-        {phase.message}
-      </Notice>
-    );
-  }
-  const { run } = phase;
+function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="grid items-start gap-4 xl:grid-cols-3">
-      <TraceList trace={run.trace} />
-      <PayloadPanel key={run.run_id} run={run} />
-      <QaPanel run={run} />
+    <section>
+      <h2 className="text-fg mb-2 text-sm font-medium">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Hint({ children }: { children: ReactNode }) {
+  return <p className="text-fg-subtle text-sm">{children}</p>;
+}
+
+function Placeholder({ rows }: { rows: number }) {
+  return (
+    <div className="space-y-2" aria-busy="true">
+      {Array.from({ length: rows }, (_, i) => (
+        <Skeleton key={i} className="h-10" />
+      ))}
     </div>
   );
 }

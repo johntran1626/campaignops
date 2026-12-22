@@ -1,6 +1,6 @@
-import { Badge } from "@/components/ui/Badge";
-import { Notice, Panel, Skeleton } from "@/components/ui/Panel";
-import { formatDate, formatSeconds } from "@/lib/format";
+import { CaretRight } from "@phosphor-icons/react";
+import { Skeleton } from "@/components/ui/Panel";
+import { formatDate } from "@/lib/format";
 import type { FetchState } from "@/lib/use-fetch";
 import type { CampaignSummary } from "@/lib/types";
 
@@ -17,63 +17,61 @@ export function RecentRuns({
 }) {
   const { data, error, loading, reload } = state;
   return (
-    <Panel
-      title="Recent runs"
-      className="h-full"
-      action={
-        <button
-          type="button"
-          onClick={reload}
-          className="text-fg-muted hover:bg-raised hover:text-fg rounded-sm px-2 py-1 text-xs"
-        >
-          Refresh
-        </button>
-      }
-    >
-      {error ? (
-        <Notice tone="block" title="Could not load recent runs">
-          {error}
-        </Notice>
-      ) : !data && loading ? (
-        <div className="space-y-2" aria-busy="true">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-12" />
-          ))}
-        </div>
-      ) : !data || data.length === 0 ? (
-        <p className="text-fg-muted text-sm">No runs yet. Run the agent to create the first one.</p>
-      ) : (
-        <ul className="max-h-72 space-y-1 overflow-auto">
-          {data.map((run) => (
-            <li key={run.run_id}>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => onSelect(run.run_id)}
-                aria-current={run.run_id === selectedId ? "true" : undefined}
-                className={`w-full rounded-sm border px-3 py-2 text-left disabled:opacity-60 ${
-                  run.run_id === selectedId
-                    ? "border-line-strong bg-raised"
-                    : "hover:bg-raised border-transparent"
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  <Badge tone={run.status === "approved" ? "ok" : "block"}>{run.status}</Badge>
-                  <span className="text-fg-muted text-xs">{run.prompt_version}</span>
-                  <span className="tabular text-fg-subtle ml-auto text-xs">
-                    {formatDate(run.created_at)}
-                  </span>
-                </div>
-                <p className="text-fg mt-1 truncate text-sm">{run.subject ?? "No subject"}</p>
-                <p className="tabular text-fg-subtle truncate text-xs">
-                  {formatSeconds(run.latency_ms)}
-                  {run.violation_codes.length > 0 ? `, ${run.violation_codes.join(", ")}` : ""}
-                </p>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
+    <details className="group">
+      <summary className="text-fg hover:text-fg-muted flex cursor-pointer list-none items-center gap-1.5 text-sm font-medium">
+        <CaretRight
+          size={12}
+          weight="fill"
+          aria-hidden
+          className="transition-transform duration-150 group-open:rotate-90"
+        />
+        Recent runs
+      </summary>
+      <div className="mt-2">
+        {error ? (
+          <p role="alert" className="text-block text-sm">
+            Could not load recent runs: {error}{" "}
+            <button type="button" onClick={reload} className="text-fg underline">
+              Retry
+            </button>
+          </p>
+        ) : !data && loading ? (
+          <div className="space-y-2" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
+          </div>
+        ) : !data || data.length === 0 ? (
+          <p className="text-fg-muted text-sm">No runs yet.</p>
+        ) : (
+          <ul className="max-h-72 overflow-auto">
+            {data.map((run) => {
+              const selected = run.run_id === selectedId;
+              return (
+                <li key={run.run_id}>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onSelect(run.run_id)}
+                    aria-current={selected ? "true" : undefined}
+                    className={`w-full rounded-sm px-2 py-1.5 text-left disabled:opacity-60 ${
+                      selected ? "bg-raised" : "hover:bg-raised"
+                    }`}
+                  >
+                    <p className="text-fg truncate text-sm">{run.subject ?? "No subject"}</p>
+                    <p className="tabular flex gap-3 text-xs">
+                      <span className={run.status === "approved" ? "text-ok" : "text-block"}>
+                        {run.status === "approved" ? "Approved" : "Held back"}
+                      </span>
+                      <span className="text-fg-subtle">{formatDate(run.created_at)}</span>
+                    </p>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </details>
   );
 }
