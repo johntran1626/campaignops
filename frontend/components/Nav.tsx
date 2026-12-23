@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { api } from "@/lib/api";
+import { useApiReached } from "@/lib/api-reached";
 import { useState } from "react";
 import { useElapsedSeconds } from "@/lib/use-elapsed";
 import { useFetch } from "@/lib/use-fetch";
@@ -19,38 +20,32 @@ const SLOW_WAKE_SECONDS = 90;
 
 function HealthIndicator() {
   const { data, error, loading } = useFetch(loadHealth);
+  const reached = useApiReached();
   const [startedAt] = useState(() => Date.now());
   const waited = useElapsedSeconds(loading ? startedAt : null);
-  if (loading && waited >= SLOW_WAKE_SECONDS) {
+  // A brief or the run list getting through proves the API is up, even if this check is stuck.
+  if (data || reached) {
     return (
-      <span role="status" className="text-block flex items-center gap-1.5 text-xs">
-        <span aria-hidden className="bg-block size-1.5 rounded-full" />
-        API unreachable, still trying
+      <span
+        className="text-fg-muted flex items-center gap-1.5 text-xs"
+        title={data ? `catalog: ${data.catalog_source}, store: ${data.store}` : undefined}
+      >
+        <span aria-hidden className="bg-ok size-1.5 rounded-full" />
+        {data ? `API ok, ${data.model}` : "API ok"}
       </span>
     );
   }
-  if (loading) {
+  if (loading && waited < SLOW_WAKE_SECONDS) {
     return (
       <span role="status" className="tabular text-fg-subtle text-xs">
         {waited < 3 ? "Connecting to API" : `API waking up from sleep, ${waited}s`}
       </span>
     );
   }
-  if (error || !data) {
-    return (
-      <span className="text-block flex items-center gap-1.5 text-xs" title={error}>
-        <span aria-hidden className="bg-block size-1.5 rounded-full" />
-        API unreachable
-      </span>
-    );
-  }
   return (
-    <span
-      className="text-fg-muted flex items-center gap-1.5 text-xs"
-      title={`catalog: ${data.catalog_source}, store: ${data.store}`}
-    >
-      <span aria-hidden className="bg-ok size-1.5 rounded-full" />
-      API ok, {data.model}
+    <span role="status" className="text-block flex items-center gap-1.5 text-xs" title={error}>
+      <span aria-hidden className="bg-block size-1.5 rounded-full" />
+      {loading ? "API unreachable, still trying" : "API unreachable"}
     </span>
   );
 }
