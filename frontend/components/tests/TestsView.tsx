@@ -7,7 +7,7 @@ import { formatDate, formatPercent, formatSeconds } from "@/lib/format";
 import type { EvalRunSummary } from "@/lib/types";
 import { useFetch } from "@/lib/use-fetch";
 
-const loadRuns = () => api.listEvalRuns();
+const loadRuns = (signal: AbortSignal) => api.listEvalRuns(signal);
 
 export function TestsView() {
   const { data, error, loading, reload } = useFetch(loadRuns);

@@ -16,19 +16,18 @@ export interface FetchState<T> {
   reload: () => void;
 }
 
-export function useFetch<T>(load: () => Promise<T>): FetchState<T> {
+export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>): FetchState<T> {
   const [nonce, setNonce] = useState(0);
   const [settled, setSettled] = useState<Settled<T> | null>(null);
 
   useEffect(() => {
-    let live = true;
-    load().then(
-      (data) => live && setSettled({ nonce, data }),
-      (err: unknown) => live && setSettled({ nonce, error: errorMessage(err) }),
+    const controller = new AbortController();
+    const { signal } = controller;
+    load(signal).then(
+      (data) => !signal.aborted && setSettled({ nonce, data }),
+      (err: unknown) => !signal.aborted && setSettled({ nonce, error: errorMessage(err) }),
     );
-    return () => {
-      live = false;
-    };
+    return () => controller.abort();
   }, [load, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);

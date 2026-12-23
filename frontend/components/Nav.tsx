@@ -12,12 +12,23 @@ const LINKS = [
   { href: "/tests", label: "Tests" },
 ] as const;
 
-const loadHealth = () => api.health();
+const loadHealth = (signal: AbortSignal) => api.health(signal);
+
+/** Free Render usually wakes within a minute; past this, say so but keep trying. */
+const SLOW_WAKE_SECONDS = 90;
 
 function HealthIndicator() {
   const { data, error, loading } = useFetch(loadHealth);
   const [startedAt] = useState(() => Date.now());
   const waited = useElapsedSeconds(loading ? startedAt : null);
+  if (loading && waited >= SLOW_WAKE_SECONDS) {
+    return (
+      <span role="status" className="text-block flex items-center gap-1.5 text-xs">
+        <span aria-hidden className="bg-block size-1.5 rounded-full" />
+        API unreachable, still trying
+      </span>
+    );
+  }
   if (loading) {
     return (
       <span role="status" className="tabular text-fg-subtle text-xs">

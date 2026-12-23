@@ -23,33 +23,49 @@ function detailToText(detail: unknown): string {
 
 /** Free Render sleeps when idle; while it wakes, requests fail to connect or get 502/503/504. */
 const WAKING_STATUSES = new Set([502, 503, 504]);
-const WAKE_TIMEOUT_MS = 90_000;
 const WAKE_RETRY_MS = 3_000;
+const ATTEMPT_TIMEOUT_MS = 20_000;
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-/** Read-only GETs retry until the API is awake. POSTs (paid agent runs) never retry. */
-async function fetchUntilAwake(url: string): Promise<Response> {
-  const deadline = Date.now() + WAKE_TIMEOUT_MS;
+/**
+ * Read-only GETs retry until the API answers or the caller aborts. Each attempt has its own time
+ * limit (body included), so one stalled connection can't block the rest.
+ * POSTs (paid agent runs) never retry.
+ */
+async function fetchUntilAwake(url: string, signal?: AbortSignal): Promise<Response> {
   for (;;) {
+    signal?.throwIfAborted();
+    const limit = AbortSignal.timeout(ATTEMPT_TIMEOUT_MS);
     try {
-      const res = await fetch(url);
-      if (!WAKING_STATUSES.has(res.status) || Date.now() >= deadline) return res;
-    } catch (err) {
-      if (Date.now() >= deadline) throw err;
+      const res = await fetch(url, { signal: signal ? AbortSignal.any([signal, limit]) : limit });
+      if (!WAKING_STATUSES.has(res.status)) return new Response(await res.blob(), res);
+    } catch {
+      // Not reachable yet, or this attempt timed out: try again below.
     }
     await pause(WAKE_RETRY_MS);
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = `${BASE_URL}${path}`;
+async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+  return readJson<T>(await fetchUntilAwake(`${BASE_URL}${path}`, signal));
+}
+
+async function post<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
-    res = init ? await fetch(url, init) : await fetchUntilAwake(url);
+    res = await fetch(`${BASE_URL}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
   } catch {
     throw new ApiError(`Cannot reach the API at ${BASE_URL}. Is the backend running?`, 0);
   }
+  return readJson<T>(res);
+}
+
+async function readJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message = `Request failed with status ${res.status}`;
     try {
@@ -66,14 +82,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  generate: (brief: string) =>
-    request<CampaignRunResponse>("/api/campaigns/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ brief }),
-    }),
-  listCampaigns: (limit = 20) => request<CampaignSummary[]>(`/api/campaigns?limit=${limit}`),
-  getCampaign: (runId: string) => request<CampaignRunResponse>(`/api/campaigns/${runId}`),
-  listEvalRuns: () => request<EvalRunSummary[]>("/api/evals/runs"),
-  health: () => request<HealthResponse>("/health"),
+  generate: (brief: string) => post<CampaignRunResponse>("/api/campaigns/generate", { brief }),
+  listCampaigns: (limit: number, signal: AbortSignal) =>
+    get<CampaignSummary[]>(`/api/campaigns?limit=${limit}`, signal),
+  getCampaign: (runId: string) => get<CampaignRunResponse>(`/api/campaigns/${runId}`),
+  listEvalRuns: (signal: AbortSignal) => get<EvalRunSummary[]>("/api/evals/runs", signal),
+  health: (signal: AbortSignal) => get<HealthResponse>("/health", signal),
 };

@@ -30,7 +30,7 @@ export function RunWorkspace({ initialRunId }: { initialRunId: string | null }) 
   const [phase, setPhase] = useState<Phase>(initialRunId ? { kind: "loading" } : { kind: "idle" });
   const latestRequest = useRef(0);
 
-  const loadRecent = useCallback(() => api.listCampaigns(20), []);
+  const loadRecent = useCallback((signal: AbortSignal) => api.listCampaigns(20, signal), []);
   const recent = useFetch(loadRecent);
   const reloadRecent = recent.reload;
 
