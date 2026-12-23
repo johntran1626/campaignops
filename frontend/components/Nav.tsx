@@ -15,37 +15,27 @@ const LINKS = [
 
 const loadHealth = (signal: AbortSignal) => api.health(signal);
 
-/** Free Render usually wakes within a minute; past this, say so but keep trying. */
-const SLOW_WAKE_SECONDS = 90;
+/** A normal check answers well within this; the dot stays gray until then so it doesn't flash red. */
+const FIRST_CHECK_SECONDS = 3;
 
 function HealthIndicator() {
-  const { data, error, loading } = useFetch(loadHealth);
+  const { data, loading } = useFetch(loadHealth);
   const reached = useApiReached();
   const [startedAt] = useState(() => Date.now());
   const waited = useElapsedSeconds(loading ? startedAt : null);
   // A brief or the run list getting through proves the API is up, even if this check is stuck.
-  if (data || reached) {
-    return (
-      <span
-        className="text-fg-muted flex items-center gap-1.5 text-xs"
-        title={data ? `catalog: ${data.catalog_source}, store: ${data.store}` : undefined}
-      >
-        <span aria-hidden className="bg-ok size-1.5 rounded-full" />
-        {data ? `API ok, ${data.model}` : "API ok"}
-      </span>
-    );
-  }
-  if (loading && waited < SLOW_WAKE_SECONDS) {
-    return (
-      <span role="status" className="tabular text-fg-subtle text-xs">
-        {waited < 3 ? "Connecting to API" : `API waking up from sleep, ${waited}s`}
-      </span>
-    );
-  }
+  const up = Boolean(data) || reached;
+  const checking = !up && loading && waited < FIRST_CHECK_SECONDS;
+  const [label, dot] = up
+    ? ["API is up", "bg-ok"]
+    : checking
+      ? ["Checking API", "bg-line-strong"]
+      : ["API is down", "bg-block"];
   return (
-    <span role="status" className="text-block flex items-center gap-1.5 text-xs" title={error}>
-      <span aria-hidden className="bg-block size-1.5 rounded-full" />
-      {loading ? "API unreachable, still trying" : "API unreachable"}
+    <span role="status" title={label} className="text-fg-muted flex items-center gap-1.5 text-xs">
+      <span aria-hidden className={`${dot} size-1.5 rounded-full`} />
+      <span aria-hidden>API</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
 }
